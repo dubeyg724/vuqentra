@@ -11,16 +11,35 @@ export const ADMIN_SESSION_MAX_AGE_SECONDS = 60 * 60 * 8;
 const DUMMY_PASSWORD_HASH =
   "scrypt$16384$8$1$00000000000000000000000000000000$" + "00".repeat(64);
 
+let warnedShortSecret = false;
+
 function getSessionSecret(): string | null {
   const sessionSecret = process.env.ADMIN_SESSION_SECRET?.trim();
-  if (!sessionSecret || sessionSecret.length < 32) {
-    return null;
+  if (sessionSecret && sessionSecret.length >= 32) {
+    return sessionSecret;
   }
-  return sessionSecret;
+
+  if (sessionSecret && !warnedShortSecret) {
+    warnedShortSecret = true;
+    console.warn(
+      "[Admin auth] ADMIN_SESSION_SECRET is shorter than 32 characters; ignoring weak secret.",
+    );
+  }
+
+  const serviceRoleKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY
+  )?.trim();
+  if (serviceRoleKey) {
+    return createHmac("sha256", serviceRoleKey)
+      .update("vuqentra-admin-session-signing-v1")
+      .digest("base64url");
+  }
+
+  return null;
 }
 
 function getEnvAdminCredentials() {
-  const username = process.env.ADMIN_USERNAME;
+  const username = process.env.ADMIN_USERNAME?.trim();
   const password = process.env.ADMIN_PASSWORD;
 
   if (!username || !password) {
