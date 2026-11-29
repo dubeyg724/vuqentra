@@ -1,17 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  ArrowUpRight,
-  Check,
-  Copy,
+  ChevronLeft,
+  ChevronRight,
   Inbox,
   LogOut,
-  Mail,
   MessageCircle,
-  Phone,
   RefreshCw,
   Search,
   Shield,
@@ -19,7 +16,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { AdminTeamPanel, type CurrentAdminInfo } from "@/components/admin/admin-team-panel";
-import type { InquiryStatus, ProjectInquiryRow } from "@/types/inquiry";
+import {
+  buildWhatsAppReplyUrl,
+  getInquiryReferenceId,
+  InquiryDetailDrawer,
+} from "@/components/admin/inquiry-detail-drawer";
+import { SERVICE_OPTIONS, type InquiryStatus, type ProjectInquiryRow } from "@/types/inquiry";
 
 const statusOptions: { value: InquiryStatus; label: string }[] = [
   { value: "new", label: "New" },
@@ -35,6 +37,21 @@ const statusStyles: Record<InquiryStatus, string> = {
   closed: "bg-espresso-ink/5 text-ink-muted",
 };
 
+interface InquiryCounts {
+  all: number;
+  new: number;
+  contacted: number;
+  in_progress: number;
+  closed: number;
+}
+
+interface PaginationState {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
@@ -42,15 +59,18 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
-function getReferenceId(id: string) {
-  return `VQ-${id.slice(0, 8).toUpperCase()}`;
-}
-
-function buildWhatsAppReplyUrl(inquiry: ProjectInquiryRow) {
-  const digits = inquiry.phone.replace(/\D/g, "");
-  if (!digits) return null;
-  const text = `Hi ${inquiry.full_name}, thanks for reaching out to Vuqentra regarding ${inquiry.service_type} (Ref: ${getReferenceId(inquiry.id)}).`;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+function getPageNumbers(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, idx) => idx + 1);
+  }
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push("ellipsis");
+  for (let p = start; p <= end; p += 1) pages.push(p);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
 }
 
 interface AdminInboxProps {
@@ -60,137 +80,183 @@ interface AdminInboxProps {
 export function AdminInbox({ currentUser }: AdminInboxProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"inquiries" | "team">("inquiries");
-  const [inquiries, setInquiries] = useState<ProjectInquiryRow[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // Server-backed query state
   const [statusFilter, setStatusFilter] = useState<InquiryStatus | "all">("all");
-  const [search, setSearch] = useState("");
+  const [serviceFilter, setServiceFilter] = useState<string>("all");
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [reloadNonce, setReloadNonce] = useState(0);
+
+  // Data state
+  const [inquiries, setInquiries] = useState<ProjectInquiryRow[]>([]);
+  const [counts, setCounts] = useState<InquiryCounts>({
+    all: 0,
+    new: 0,
+    contacted: 0,
+    in_progress: 0,
+    closed: 0,
+  });
+  const [pagination, setPagination] = useState<PaginationState>({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [updating, setUpdating] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [copiedField, setCopiedField] = useState<"phone" | "email" | "ref" | null>(null);
+
+  // Drawer & bulk selection state
+  const [drawerInquiryId, setDrawerInquiryId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [updatingSingle, setUpdatingSingle] = useState(false);
+  const [deletingSingle, setDeletingSingle] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
 
   const handleUnauthorized = useCallback(() => {
     router.replace("/admin/login");
   }, [router]);
 
-  const fetchInquiries = useCallback(async () => {
-    const response = await fetch("/api/admin/inquiries", { cache: "no-store" });
-    if (response.status === 401) {
-      handleUnauthorized();
-      return null;
-    }
-    const result = (await response.json()) as {
-      inquiries?: ProjectInquiryRow[];
-      message?: string;
-    };
-    if (!response.ok) {
-      throw new Error(result.message ?? "Unable to load inquiries.");
-    }
-    return result.inquiries ?? [];
-  }, [handleUnauthorized]);
+  // Debounce search input -> resets page to 1 when search changes
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
 
   useEffect(() => {
     let cancelled = false;
-    fetchInquiries()
-      .then((nextInquiries) => {
-        if (cancelled || !nextInquiries) return;
-        setInquiries(nextInquiries);
-        setSelectedId((current) => current ?? nextInquiries[0]?.id ?? null);
+
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+      sort: sortOrder,
+    });
+    if (statusFilter !== "all") query.set("status", statusFilter);
+    if (serviceFilter !== "all") query.set("service", serviceFilter);
+    if (debouncedSearch) query.set("q", debouncedSearch);
+
+    fetch(`/api/admin/inquiries?${query.toString()}`, { cache: "no-store" })
+      .then(async (response) => {
+        if (response.status === 401) {
+          handleUnauthorized();
+          return null;
+        }
+        const result = (await response.json()) as {
+          inquiries?: ProjectInquiryRow[];
+          counts?: InquiryCounts;
+          pagination?: PaginationState;
+          message?: string;
+        };
+        if (!response.ok) {
+          throw new Error(result.message ?? "Unable to load inquiries.");
+        }
+        return result;
+      })
+      .then((result) => {
+        if (cancelled || !result) return;
+        setError("");
+        setInquiries(result.inquiries ?? []);
+        if (result.counts) setCounts(result.counts);
+        if (result.pagination) setPagination(result.pagination);
+        setSelectedIds([]);
+        setConfirmBulkDelete(false);
       })
       .catch((loadError: unknown) => {
         if (cancelled) return;
         setError(loadError instanceof Error ? loadError.message : "Unable to load inquiries.");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [fetchInquiries]);
+  }, [
+    page,
+    pageSize,
+    sortOrder,
+    statusFilter,
+    serviceFilter,
+    debouncedSearch,
+    reloadNonce,
+    handleUnauthorized,
+  ]);
 
-  async function handleRefresh() {
+  function triggerRefresh() {
     if (refreshing || loading) return;
     setRefreshing(true);
     setError("");
-    try {
-      const nextInquiries = await fetchInquiries();
-      if (!nextInquiries) return;
-      setInquiries(nextInquiries);
-      setSelectedId((current) =>
-        current && nextInquiries.some((item) => item.id === current)
-          ? current
-          : (nextInquiries[0]?.id ?? null),
-      );
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load inquiries.");
-    } finally {
-      setRefreshing(false);
-    }
+    setReloadNonce((n) => n + 1);
   }
 
-  const visibleInquiries = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-    return inquiries.filter((inquiry) => {
-      const matchesStatus = statusFilter === "all" || inquiry.status === statusFilter;
-      const searchContent = [
-        getReferenceId(inquiry.id),
-        inquiry.full_name,
-        inquiry.phone,
-        inquiry.email ?? "",
-        inquiry.service_type,
-        inquiry.project_details,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return matchesStatus && (!normalizedSearch || searchContent.includes(normalizedSearch));
-    });
-  }, [inquiries, search, statusFilter]);
+  const drawerIndex = drawerInquiryId
+    ? inquiries.findIndex((item) => item.id === drawerInquiryId)
+    : -1;
+  const drawerInquiry = drawerIndex >= 0 ? inquiries[drawerIndex] : null;
 
-  const selectedInquiry =
-    visibleInquiries.find((inquiry) => inquiry.id === selectedId) ??
-    visibleInquiries[0] ??
-    null;
+  const allCurrentPageSelected =
+    inquiries.length > 0 && inquiries.every((item) => selectedIds.includes(item.id));
 
-  async function updateStatus(status: InquiryStatus) {
-    if (!selectedInquiry || updating) return;
-    setUpdating(true);
+  function toggleSelectAllOnPage() {
+    if (allCurrentPageSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(inquiries.map((item) => item.id));
+    }
+    setConfirmBulkDelete(false);
+  }
+
+  function toggleRowSelection(id: string) {
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+    setConfirmBulkDelete(false);
+  }
+
+  async function updateSingleStatus(id: string, status: InquiryStatus) {
+    if (updatingSingle) return;
+    setUpdatingSingle(true);
     setError("");
     try {
-      const response = await fetch(`/api/admin/inquiries/${selectedInquiry.id}`, {
+      const response = await fetch(`/api/admin/inquiries/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
-      const result = (await response.json()) as {
-        inquiry?: ProjectInquiryRow;
-        message?: string;
-      };
       if (response.status === 401) {
         handleUnauthorized();
         return;
       }
+      const result = (await response.json()) as {
+        inquiry?: ProjectInquiryRow;
+        message?: string;
+      };
       if (!response.ok || !result.inquiry) {
         throw new Error(result.message ?? "Unable to update inquiry status.");
       }
-      const updatedInquiry = result.inquiry;
-      setInquiries((current) =>
-        current.map((inquiry) => (inquiry.id === updatedInquiry.id ? updatedInquiry : inquiry)),
-      );
+      setReloadNonce((n) => n + 1);
     } catch (updateError) {
       setError(updateError instanceof Error ? updateError.message : "Unable to update inquiry.");
     } finally {
-      setUpdating(false);
+      setUpdatingSingle(false);
     }
   }
 
-  async function deleteSelectedInquiry(id: string) {
-    if (deleting) return;
-    setDeleting(true);
+  async function deleteSingleInquiry(id: string) {
+    if (deletingSingle) return;
+    setDeletingSingle(true);
     setError("");
     try {
       const response = await fetch(`/api/admin/inquiries/${id}`, {
@@ -204,31 +270,72 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
       if (!response.ok) {
         throw new Error(result.message ?? "Unable to delete inquiry.");
       }
-
-      setInquiries((current) => {
-        const remaining = current.filter((item) => item.id !== id);
-        setSelectedId((prevSelected) =>
-          prevSelected === id ? (remaining[0]?.id ?? null) : prevSelected,
-        );
-        return remaining;
-      });
-      setConfirmDeleteId(null);
+      setDrawerInquiryId(null);
+      setReloadNonce((n) => n + 1);
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : "Unable to delete inquiry.");
     } finally {
-      setDeleting(false);
+      setDeletingSingle(false);
     }
   }
 
-  async function copyText(field: "phone" | "email" | "ref", value: string) {
+  async function runBulkStatusUpdate(status: InquiryStatus) {
+    if (bulkBusy || selectedIds.length === 0) return;
+    setBulkBusy(true);
+    setError("");
     try {
-      await navigator.clipboard.writeText(value);
-      setCopiedField(field);
-      window.setTimeout(() => {
-        setCopiedField((current) => (current === field ? null : current));
-      }, 1800);
-    } catch {
-      // Clipboard may be unavailable in restricted contexts
+      const response = await fetch("/api/admin/inquiries", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: selectedIds, status }),
+      });
+      if (response.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      const result = (await response.json()) as { message?: string };
+      if (!response.ok) {
+        throw new Error(result.message ?? "Unable to update selected inquiries.");
+      }
+      setSelectedIds([]);
+      setReloadNonce((n) => n + 1);
+    } catch (bulkError) {
+      setError(
+        bulkError instanceof Error ? bulkError.message : "Unable to update selected inquiries.",
+      );
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function runBulkDelete() {
+    if (bulkBusy || selectedIds.length === 0) return;
+    setBulkBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/inquiries", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: selectedIds }),
+      });
+      if (response.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      const result = (await response.json()) as { message?: string };
+      if (!response.ok) {
+        throw new Error(result.message ?? "Unable to delete selected inquiries.");
+      }
+      setSelectedIds([]);
+      setConfirmBulkDelete(false);
+      setDrawerInquiryId(null);
+      setReloadNonce((n) => n + 1);
+    } catch (bulkError) {
+      setError(
+        bulkError instanceof Error ? bulkError.message : "Unable to delete selected inquiries.",
+      );
+    } finally {
+      setBulkBusy(false);
     }
   }
 
@@ -238,8 +345,10 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
     router.refresh();
   }
 
-  const whatsAppHref = selectedInquiry ? buildWhatsAppReplyUrl(selectedInquiry) : null;
-  const selectedRefId = selectedInquiry ? getReferenceId(selectedInquiry.id) : "";
+  const startItem =
+    pagination.total === 0 ? 0 : (pagination.page - 1) * pagination.pageSize + 1;
+  const endItem = Math.min(pagination.total, pagination.page * pagination.pageSize);
+  const pageNumbers = getPageNumbers(pagination.page, pagination.totalPages);
 
   return (
     <main className="min-h-screen bg-ivory text-espresso-ink">
@@ -262,7 +371,10 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <nav aria-label="Admin sections" className="flex rounded-full border border-ink-subtle bg-paper p-1">
+            <nav
+              aria-label="Admin sections"
+              className="flex rounded-full border border-ink-subtle bg-paper p-1"
+            >
               <button
                 type="button"
                 onClick={() => setActiveTab("inquiries")}
@@ -329,11 +441,14 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
               </div>
               <button
                 type="button"
-                onClick={() => void handleRefresh()}
+                onClick={triggerRefresh}
                 disabled={refreshing || loading}
                 className="inline-flex w-fit items-center gap-2 rounded-full border border-ink-subtle bg-white px-4 py-2.5 text-sm transition hover:border-terracotta-accessible disabled:opacity-50"
               >
-                <RefreshCw aria-hidden="true" className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                <RefreshCw
+                  aria-hidden="true"
+                  className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
+                />
                 Refresh inbox
               </button>
             </div>
@@ -347,19 +462,39 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
               </div>
             )}
 
-            <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {/* True Database KPI Cards */}
+            <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("all");
+                  setPage(1);
+                }}
+                aria-pressed={statusFilter === "all"}
+                className={`rounded-2xl border p-4 text-left transition ${
+                  statusFilter === "all"
+                    ? "border-terracotta-accessible bg-sand/50"
+                    : "border-ink-subtle bg-white hover:border-terracotta-accessible/50"
+                }`}
+              >
+                <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  All leads
+                </p>
+                <p className="mt-2 font-serif text-3xl">{loading ? "—" : counts.all}</p>
+              </button>
+
               {statusOptions.map((option) => {
-                const count = inquiries.filter((inquiry) => inquiry.status === option.value).length;
                 const activeFilter = statusFilter === option.value;
                 return (
                   <button
                     key={option.value}
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
                       setStatusFilter((current) =>
                         current === option.value ? "all" : option.value,
-                      )
-                    }
+                      );
+                      setPage(1);
+                    }}
                     aria-pressed={activeFilter}
                     className={`rounded-2xl border p-4 text-left transition ${
                       activeFilter
@@ -370,14 +505,17 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                     <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                       {option.label}
                     </p>
-                    <p className="mt-2 font-serif text-3xl">{loading ? "—" : count}</p>
+                    <p className="mt-2 font-serif text-3xl">
+                      {loading ? "—" : counts[option.value]}
+                    </p>
                   </button>
                 );
               })}
             </section>
 
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-              <label className="relative min-w-0 flex-1">
+            {/* Search, Filter & Sort Toolbar */}
+            <div className="mb-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
+              <label className="relative min-w-0">
                 <Search
                   aria-hidden="true"
                   className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
@@ -385,20 +523,22 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                 <span className="sr-only">Search inquiries</span>
                 <input
                   type="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search reference ID, name, email, service, or message"
-                  className="w-full rounded-xl border border-ink-subtle bg-white py-3 pl-10 pr-4 text-sm outline-none focus:border-terracotta-accessible"
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                  placeholder="Search reference ID (VQ-...), name, phone, email, or details"
+                  className="w-full rounded-xl border border-ink-subtle bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-terracotta-accessible"
                 />
               </label>
+
               <label>
                 <span className="sr-only">Filter by status</span>
                 <select
                   value={statusFilter}
-                  onChange={(event) =>
-                    setStatusFilter(event.target.value as InquiryStatus | "all")
-                  }
-                  className="w-full rounded-xl border border-ink-subtle bg-white px-4 py-3 text-sm outline-none focus:border-terracotta-accessible sm:min-w-44"
+                  onChange={(event) => {
+                    setStatusFilter(event.target.value as InquiryStatus | "all");
+                    setPage(1);
+                  }}
+                  className="w-full rounded-xl border border-ink-subtle bg-white px-3.5 py-2.5 text-sm outline-none focus:border-terracotta-accessible"
                 >
                   <option value="all">All statuses</option>
                   {statusOptions.map((option) => (
@@ -408,296 +548,394 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                   ))}
                 </select>
               </label>
+
+              <label>
+                <span className="sr-only">Filter by service</span>
+                <select
+                  value={serviceFilter}
+                  onChange={(event) => {
+                    setServiceFilter(event.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full rounded-xl border border-ink-subtle bg-white px-3.5 py-2.5 text-sm outline-none focus:border-terracotta-accessible"
+                >
+                  <option value="all">All services</option>
+                  {SERVICE_OPTIONS.map((service) => (
+                    <option key={service} value={service}>
+                      {service}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                <span className="sr-only">Sort order</span>
+                <select
+                  value={sortOrder}
+                  onChange={(event) => {
+                    setSortOrder(event.target.value as "newest" | "oldest");
+                    setPage(1);
+                  }}
+                  className="w-full rounded-xl border border-ink-subtle bg-white px-3.5 py-2.5 text-sm outline-none focus:border-terracotta-accessible"
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              </label>
+
+              <label>
+                <span className="sr-only">Rows per page</span>
+                <select
+                  value={pageSize}
+                  onChange={(event) => {
+                    setPageSize(Number(event.target.value));
+                    setPage(1);
+                  }}
+                  className="w-full rounded-xl border border-ink-subtle bg-white px-3.5 py-2.5 text-sm outline-none focus:border-terracotta-accessible"
+                >
+                  <option value={25}>25 / page</option>
+                  <option value={50}>50 / page</option>
+                  <option value={100}>100 / page</option>
+                </select>
+              </label>
             </div>
 
-            <div className="grid min-h-[560px] gap-4 lg:grid-cols-[minmax(300px,0.85fr)_minmax(0,1.4fr)]">
-              <section
-                aria-label="Inquiry list"
-                className="overflow-hidden rounded-2xl border border-ink-subtle bg-white"
-              >
-                <div className="flex items-center justify-between border-b border-ink-subtle px-4 py-3.5">
-                  <h3 className="font-mono text-xs font-semibold uppercase tracking-wider">
-                    Inquiries
-                  </h3>
-                  <span className="text-xs text-ink-muted">{visibleInquiries.length} shown</span>
+            {/* Bulk Actions Bar */}
+            {selectedIds.length > 0 && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-terracotta-accessible/40 bg-sand/70 px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-espresso-ink">
+                    {selectedIds.length} selected
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedIds([]);
+                      setConfirmBulkDelete(false);
+                    }}
+                    className="font-mono text-[11px] uppercase tracking-wider text-ink-muted underline underline-offset-2 hover:text-espresso-ink"
+                  >
+                    Clear
+                  </button>
                 </div>
-                <div className="max-h-[68vh] overflow-y-auto">
-                  {loading ? (
-                    <p className="p-6 text-sm text-ink-muted">Loading inquiries…</p>
-                  ) : visibleInquiries.length === 0 ? (
-                    <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
-                      <Inbox
-                        aria-hidden="true"
-                        className="mb-3 h-7 w-7 text-terracotta-accessible"
-                      />
-                      <p className="font-medium">No inquiries found</p>
-                      <p className="mt-1 text-sm text-ink-muted">
-                        New submissions will appear here.
-                      </p>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {statusOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      disabled={bulkBusy}
+                      onClick={() => void runBulkStatusUpdate(option.value)}
+                      className="rounded-full border border-ink-subtle bg-white px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-espresso-ink transition hover:border-terracotta-accessible disabled:opacity-50"
+                    >
+                      Mark {option.label}
+                    </button>
+                  ))}
+
+                  {confirmBulkDelete ? (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={bulkBusy}
+                        onClick={() => void runBulkDelete()}
+                        className="rounded-full bg-terracotta-accessible px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white transition hover:brightness-95 disabled:opacity-50"
+                      >
+                        {bulkBusy ? "Deleting…" : `Confirm delete (${selectedIds.length})`}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={bulkBusy}
+                        onClick={() => setConfirmBulkDelete(false)}
+                        className="rounded-full border border-ink-subtle bg-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted"
+                      >
+                        Cancel
+                      </button>
                     </div>
                   ) : (
-                    visibleInquiries.map((inquiry) => (
-                      <button
-                        key={inquiry.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedId(inquiry.id);
-                          setConfirmDeleteId(null);
-                        }}
-                        aria-pressed={selectedId === inquiry.id}
-                        className={`block w-full border-b border-ink-subtle p-4 text-left transition last:border-b-0 hover:bg-paper ${
-                          selectedId === inquiry.id ? "bg-sand/70" : "bg-white"
-                        }`}
-                      >
-                        <span className="flex items-start justify-between gap-3">
-                          <span className="min-w-0">
-                            <span className="block font-mono text-[10px] uppercase tracking-wider text-terracotta-accessible">
-                              {getReferenceId(inquiry.id)}
-                            </span>
-                            <span className="mt-0.5 block truncate font-medium">
-                              {inquiry.full_name}
-                            </span>
-                            <span className="mt-0.5 block truncate text-xs text-ink-muted">
-                              {inquiry.service_type}
-                            </span>
-                          </span>
-                          <span
-                            className={`shrink-0 rounded-full px-2 py-1 font-mono text-[9px] uppercase tracking-wide ${
-                              statusStyles[inquiry.status]
-                            }`}
-                          >
-                            {statusOptions.find((status) => status.value === inquiry.status)?.label}
-                          </span>
-                        </span>
-                        <span className="mt-3 flex items-center justify-between gap-3 text-xs text-ink-muted">
-                          <span className="truncate">{inquiry.phone}</span>
-                          <span className="shrink-0">{formatDate(inquiry.created_at)}</span>
-                        </span>
-                      </button>
-                    ))
+                    <button
+                      type="button"
+                      disabled={bulkBusy}
+                      onClick={() => setConfirmBulkDelete(true)}
+                      className="inline-flex items-center gap-1 rounded-full border border-terracotta-accessible/40 bg-white px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-terracotta-accessible transition hover:border-terracotta-accessible disabled:opacity-50"
+                    >
+                      <Trash2 aria-hidden="true" className="h-3 w-3" />
+                      Delete selected
+                    </button>
                   )}
                 </div>
-              </section>
+              </div>
+            )}
 
-              <section
-                aria-label="Selected inquiry details"
-                className="rounded-2xl border border-ink-subtle bg-white p-5 sm:p-7"
-              >
-                {!selectedInquiry ? (
-                  <div className="flex h-full min-h-64 flex-col items-center justify-center text-center text-ink-muted">
-                    <Inbox
-                      aria-hidden="true"
-                      className="mb-3 h-8 w-8 text-terracotta-accessible"
-                    />
-                    <p className="font-medium text-espresso-ink">Select an inquiry</p>
-                    <p className="mt-1 text-sm">
-                      Contact details and project requirements will appear here.
-                    </p>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="flex flex-col gap-4 border-b border-ink-subtle pb-5 sm:flex-row sm:items-start sm:justify-between">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-terracotta-accessible">
-                            Project inquiry
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => void copyText("ref", selectedRefId)}
-                            className="inline-flex items-center gap-1 rounded-full border border-ink-subtle bg-paper px-2.5 py-0.5 font-mono text-[10px] font-semibold text-espresso-ink transition hover:border-terracotta-accessible"
-                          >
-                            {selectedRefId}
-                            {copiedField === "ref" ? (
-                              <Check aria-hidden="true" className="h-3 w-3 text-terracotta-accessible" />
-                            ) : (
-                              <Copy aria-hidden="true" className="h-3 w-3 text-ink-muted" />
-                            )}
-                          </button>
-                        </div>
-                        <h3 className="mt-2 font-serif text-3xl">{selectedInquiry.full_name}</h3>
-                        <p className="mt-2 text-sm text-ink-muted">
-                          Received {formatDate(selectedInquiry.created_at)}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-end gap-2.5">
-                        <label className="block">
-                          <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                            Status
-                          </span>
-                          <select
-                            value={selectedInquiry.status}
-                            disabled={updating}
-                            onChange={(event) =>
-                              void updateStatus(event.target.value as InquiryStatus)
-                            }
-                            className="rounded-xl border border-ink-subtle bg-paper px-3 py-2.5 text-sm outline-none focus:border-terracotta-accessible disabled:opacity-60"
-                          >
-                            {statusOptions.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-
-                        {confirmDeleteId === selectedInquiry.id ? (
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              disabled={deleting}
-                              onClick={() => void deleteSelectedInquiry(selectedInquiry.id)}
-                              className="rounded-xl bg-terracotta-accessible px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white transition hover:brightness-95 disabled:opacity-60"
-                            >
-                              {deleting ? "Deleting…" : "Confirm delete"}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={deleting}
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="rounded-xl border border-ink-subtle px-3 py-2.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(selectedInquiry.id)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-ink-subtle px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-terracotta-accessible transition hover:border-terracotta-accessible"
-                          >
-                            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
-                            Delete
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Direct contact & quick actions */}
-                    <div className="grid gap-3 py-5 sm:grid-cols-2">
-                      <div className="flex items-center gap-2 rounded-xl border border-ink-subtle bg-paper p-2.5">
-                        <a
-                          href={`tel:${selectedInquiry.phone}`}
-                          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 text-sm transition hover:text-terracotta-accessible"
-                        >
-                          <Phone
-                            aria-hidden="true"
-                            className="h-4 w-4 shrink-0 text-terracotta-accessible"
-                          />
-                          <span className="min-w-0 flex-1 truncate">{selectedInquiry.phone}</span>
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => void copyText("phone", selectedInquiry.phone)}
-                          aria-label="Copy phone number"
-                          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-ink-subtle bg-white px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted transition hover:text-espresso-ink"
-                        >
-                          {copiedField === "phone" ? (
-                            <>
-                              <Check aria-hidden="true" className="h-3 w-3 text-terracotta-accessible" />
-                              Copied
-                            </>
-                          ) : (
-                            <>
-                              <Copy aria-hidden="true" className="h-3 w-3" />
-                              Copy
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      {selectedInquiry.email ? (
-                        <div className="flex items-center gap-2 rounded-xl border border-ink-subtle bg-paper p-2.5">
-                          <a
-                            href={`mailto:${selectedInquiry.email}`}
-                            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 text-sm transition hover:text-terracotta-accessible"
-                          >
-                            <Mail
-                              aria-hidden="true"
-                              className="h-4 w-4 shrink-0 text-terracotta-accessible"
+            {/* Scalable Inquiries Table / Mobile Cards */}
+            <section className="overflow-hidden rounded-2xl border border-ink-subtle bg-white">
+              {loading ? (
+                <p className="p-8 text-sm text-ink-muted">Loading inquiries…</p>
+              ) : inquiries.length === 0 ? (
+                <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
+                  <Inbox aria-hidden="true" className="mb-3 h-8 w-8 text-terracotta-accessible" />
+                  <p className="font-medium">No matching inquiries</p>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    {debouncedSearch || statusFilter !== "all" || serviceFilter !== "all"
+                      ? "Try clearing your search or filters."
+                      : "New project submissions will appear here."}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {/* Desktop Table */}
+                  <div className="hidden overflow-x-auto md:block">
+                    <table className="w-full border-collapse text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-ink-subtle bg-paper font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                          <th className="w-10 px-4 py-3.5">
+                            <input
+                              type="checkbox"
+                              checked={allCurrentPageSelected}
+                              onChange={toggleSelectAllOnPage}
+                              aria-label="Select all inquiries on this page"
+                              className="h-4 w-4 rounded border-ink-subtle accent-terracotta-accessible"
                             />
-                            <span className="min-w-0 flex-1 truncate">{selectedInquiry.email}</span>
-                          </a>
+                          </th>
+                          <th className="px-4 py-3.5">Lead</th>
+                          <th className="px-4 py-3.5">Contact</th>
+                          <th className="px-4 py-3.5">Service &amp; budget</th>
+                          <th className="px-4 py-3.5">Status</th>
+                          <th className="px-4 py-3.5">Received</th>
+                          <th className="px-4 py-3.5 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-ink-subtle">
+                        {inquiries.map((inquiry) => {
+                          const isChecked = selectedIds.includes(inquiry.id);
+                          const isOpen = drawerInquiryId === inquiry.id;
+                          const waUrl = buildWhatsAppReplyUrl(inquiry);
+
+                          return (
+                            <tr
+                              key={inquiry.id}
+                              onClick={() => setDrawerInquiryId(inquiry.id)}
+                              className={`cursor-pointer transition hover:bg-paper ${
+                                isOpen ? "bg-sand/60" : isChecked ? "bg-sand/30" : "bg-white"
+                              }`}
+                            >
+                              <td
+                                className="px-4 py-3.5"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => toggleRowSelection(inquiry.id)}
+                                  aria-label={`Select ${inquiry.full_name}`}
+                                  className="h-4 w-4 rounded border-ink-subtle accent-terracotta-accessible"
+                                />
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <div className="font-mono text-[10px] uppercase tracking-wider text-terracotta-accessible">
+                                  {getInquiryReferenceId(inquiry.id)}
+                                </div>
+                                <div className="font-medium text-espresso-ink">
+                                  {inquiry.full_name}
+                                </div>
+                                <div className="mt-0.5 max-w-xs truncate text-xs text-ink-muted">
+                                  {inquiry.project_details}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3.5 text-xs">
+                                <div className="font-mono text-espresso-ink">{inquiry.phone}</div>
+                                <div className="mt-0.5 max-w-[200px] truncate text-ink-muted">
+                                  {inquiry.email || "No email"}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3.5 text-xs">
+                                <div className="font-medium text-espresso-ink">
+                                  {inquiry.service_type}
+                                </div>
+                                <div className="mt-0.5 text-ink-muted">
+                                  {inquiry.budget || "Not specified"}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <span
+                                  className={`inline-block rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide ${
+                                    statusStyles[inquiry.status]
+                                  }`}
+                                >
+                                  {
+                                    statusOptions.find((opt) => opt.value === inquiry.status)
+                                      ?.label
+                                  }
+                                </span>
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3.5 text-xs text-ink-muted">
+                                {formatDate(inquiry.created_at)}
+                              </td>
+                              <td
+                                className="px-4 py-3.5 text-right"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                <div className="inline-flex items-center gap-1.5">
+                                  {waUrl && (
+                                    <a
+                                      href={waUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      aria-label={`Message ${inquiry.full_name} on WhatsApp`}
+                                      className="rounded-full border border-ink-subtle p-1.5 text-terracotta-accessible transition hover:border-terracotta-accessible"
+                                    >
+                                      <MessageCircle aria-hidden="true" className="h-3.5 w-3.5" />
+                                    </a>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => setDrawerInquiryId(inquiry.id)}
+                                    className="rounded-full border border-ink-subtle px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-espresso-ink transition hover:border-terracotta-accessible"
+                                  >
+                                    View
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Mobile Compact Cards */}
+                  <div className="divide-y divide-ink-subtle md:hidden">
+                    {inquiries.map((inquiry) => {
+                      const isChecked = selectedIds.includes(inquiry.id);
+                      return (
+                        <div
+                          key={inquiry.id}
+                          className={`flex items-start gap-3 p-4 ${
+                            isChecked ? "bg-sand/30" : "bg-white"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleRowSelection(inquiry.id)}
+                            aria-label={`Select ${inquiry.full_name}`}
+                            className="mt-1 h-4 w-4 shrink-0 rounded border-ink-subtle accent-terracotta-accessible"
+                          />
                           <button
                             type="button"
-                            onClick={() => void copyText("email", selectedInquiry.email!)}
-                            aria-label="Copy email address"
-                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-ink-subtle bg-white px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted transition hover:text-espresso-ink"
+                            onClick={() => setDrawerInquiryId(inquiry.id)}
+                            className="min-w-0 flex-1 text-left"
                           >
-                            {copiedField === "email" ? (
-                              <>
-                                <Check aria-hidden="true" className="h-3 w-3 text-terracotta-accessible" />
-                                Copied
-                              </>
-                            ) : (
-                              <>
-                                <Copy aria-hidden="true" className="h-3 w-3" />
-                                Copy
-                              </>
-                            )}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="font-mono text-[10px] uppercase tracking-wider text-terracotta-accessible">
+                                  {getInquiryReferenceId(inquiry.id)}
+                                </p>
+                                <p className="truncate font-medium">{inquiry.full_name}</p>
+                              </div>
+                              <span
+                                className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[9px] uppercase tracking-wide ${
+                                  statusStyles[inquiry.status]
+                                }`}
+                              >
+                                {
+                                  statusOptions.find((opt) => opt.value === inquiry.status)
+                                    ?.label
+                                }
+                              </span>
+                            </div>
+                            <p className="mt-1 truncate text-xs text-ink-muted">
+                              {inquiry.service_type}
+                            </p>
+                            <div className="mt-2 flex items-center justify-between gap-2 text-xs text-ink-muted">
+                              <span className="truncate font-mono">{inquiry.phone}</span>
+                              <span className="shrink-0">{formatDate(inquiry.created_at)}</span>
+                            </div>
                           </button>
                         </div>
-                      ) : (
-                        <div className="flex items-center gap-3 rounded-xl border border-ink-subtle bg-paper p-3.5 text-sm text-ink-muted">
-                          <Mail aria-hidden="true" className="h-4 w-4" />
-                          Email not provided
-                        </div>
-                      )}
-                    </div>
-
-                    {whatsAppHref && (
-                      <div className="pb-5">
-                        <a
-                          href={whatsAppHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full bg-terracotta-accessible px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition hover:brightness-95"
-                        >
-                          <MessageCircle aria-hidden="true" className="h-4 w-4" />
-                          Reply on WhatsApp
-                          <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                        </a>
-                      </div>
-                    )}
-
-                    <dl className="grid gap-4 border-y border-ink-subtle py-5 sm:grid-cols-2">
-                      <div>
-                        <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                          Service required
-                        </dt>
-                        <dd className="mt-1.5 text-sm font-medium">
-                          {selectedInquiry.service_type}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                          Estimated budget
-                        </dt>
-                        <dd className="mt-1.5 text-sm font-medium">
-                          {selectedInquiry.budget || "Not specified"}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <div className="pt-5">
-                      <h4 className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                        Project description
-                      </h4>
-                      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-espresso-ink">
-                        {selectedInquiry.project_details}
-                      </p>
-                    </div>
+                      );
+                    })}
                   </div>
-                )}
-              </section>
-            </div>
-            <p className="mt-5 text-xs text-ink-muted">
-              Showing up to 200 most recent inquiries.
-            </p>
+                </>
+              )}
+
+              {/* Pagination Footer */}
+              <div className="flex flex-col items-center justify-between gap-3 border-t border-ink-subtle bg-paper px-4 py-3.5 text-xs text-ink-muted sm:flex-row">
+                <p>
+                  Showing <span className="font-semibold text-espresso-ink">{startItem}</span>–
+                  <span className="font-semibold text-espresso-ink">{endItem}</span> of{" "}
+                  <span className="font-semibold text-espresso-ink">{pagination.total}</span>{" "}
+                  inquiries
+                </p>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={pagination.page <= 1 || loading}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="inline-flex items-center gap-1 rounded-full border border-ink-subtle bg-white px-3 py-1.5 font-mono text-[11px] text-espresso-ink transition hover:border-terracotta-accessible disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
+                    Prev
+                  </button>
+
+                  {pageNumbers.map((item, idx) =>
+                    item === "ellipsis" ? (
+                      <span key={`ellipsis-${idx}`} className="px-1.5">
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        disabled={loading}
+                        onClick={() => setPage(item)}
+                        aria-current={item === pagination.page ? "page" : undefined}
+                        className={`min-w-8 rounded-full px-2.5 py-1.5 font-mono text-[11px] transition ${
+                          item === pagination.page
+                            ? "bg-terracotta-accessible font-semibold text-white"
+                            : "border border-ink-subtle bg-white text-espresso-ink hover:border-terracotta-accessible"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={pagination.page >= pagination.totalPages || loading}
+                    onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
+                    className="inline-flex items-center gap-1 rounded-full border border-ink-subtle bg-white px-3 py-1.5 font-mono text-[11px] text-espresso-ink transition hover:border-terracotta-accessible disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </section>
           </div>
         )}
       </div>
+
+      <InquiryDetailDrawer
+        key={drawerInquiry?.id ?? "closed"}
+        inquiry={drawerInquiry}
+        hasPrev={drawerIndex > 0}
+        hasNext={drawerIndex >= 0 && drawerIndex < inquiries.length - 1}
+        updating={updatingSingle}
+        deleting={deletingSingle}
+        onClose={() => setDrawerInquiryId(null)}
+        onPrev={() => {
+          if (drawerIndex > 0) setDrawerInquiryId(inquiries[drawerIndex - 1].id);
+        }}
+        onNext={() => {
+          if (drawerIndex >= 0 && drawerIndex < inquiries.length - 1) {
+            setDrawerInquiryId(inquiries[drawerIndex + 1].id);
+          }
+        }}
+        onUpdateStatus={updateSingleStatus}
+        onDelete={deleteSingleInquiry}
+      />
     </main>
   );
 }
