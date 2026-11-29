@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { MessageSquare, Mail, MapPin, Clock, CalendarCheck, ShieldCheck } from "lucide-react";
+import { MessageSquare, MapPin, Clock, CalendarCheck, ShieldCheck } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Container } from "@/components/ui/container";
 import { InquiryForm } from "@/components/contact/inquiry-form";
@@ -70,23 +70,6 @@ export function ContactSection() {
                     </div>
                     <div className="font-serif text-base font-medium text-espresso-ink group-hover-terracotta transition-colors">
                       +91 91791 76239
-                    </div>
-                  </div>
-                </a>
-
-                <a
-                  href="mailto:inquiries@vuqentra.com"
-                  className="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-ink-subtle hover-border-terracotta transition-all duration-200 no-underline shadow-xs hover:-translate-y-0.5"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-espresso-ink text-white flex items-center justify-center shrink-0">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-mono text-[10px] font-semibold tracking-wider uppercase text-ink-muted">
-                      Email
-                    </div>
-                    <div className="font-serif text-base font-medium text-espresso-ink group-hover-terracotta transition-colors">
-                      inquiries@vuqentra.com
                     </div>
                   </div>
                 </a>
