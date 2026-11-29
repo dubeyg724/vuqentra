@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { AdminInbox } from "@/components/admin/admin-inbox";
 import {
   ADMIN_SESSION_COOKIE,
-  verifyAdminSessionToken,
+  verifyAdminSession,
 } from "@/lib/admin/session";
 
 export const instant = false;
@@ -16,11 +16,11 @@ export const metadata: Metadata = {
 
 export default async function AdminPage() {
   const cookieStore = await cookies();
-  const session = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
+  const session = verifyAdminSession(cookieStore.get(ADMIN_SESSION_COOKIE)?.value);
 
-  if (!verifyAdminSessionToken(session)) {
+  if (!session) {
     redirect("/admin/login");
   }
 
-  return <AdminInbox />;
+  return <AdminInbox currentUser={session} />;
 }

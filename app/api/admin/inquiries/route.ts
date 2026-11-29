@@ -1,25 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/admin/session";
+import { adminNoStoreHeaders, requireAdminSession } from "@/lib/admin/http";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { InquiryStatus } from "@/types/inquiry";
 
 const allowedStatuses: InquiryStatus[] = ["new", "contacted", "in_progress", "closed"];
-const noStoreHeaders = { "Cache-Control": "no-store" };
 
 export async function GET(request: NextRequest) {
-  const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-  if (!verifyAdminSessionToken(token)) {
-    return NextResponse.json(
-      { message: "Admin sign-in required." },
-      { status: 401, headers: noStoreHeaders },
-    );
+  const auth = requireAdminSession(request);
+  if ("response" in auth) {
+    return auth.response;
   }
 
   const requestedStatus = request.nextUrl.searchParams.get("status");
   if (requestedStatus && !allowedStatuses.includes(requestedStatus as InquiryStatus)) {
     return NextResponse.json(
       { message: "Invalid inquiry status filter." },
-      { status: 400, headers: noStoreHeaders },
+      { status: 400, headers: adminNoStoreHeaders },
     );
   }
 
@@ -37,11 +33,11 @@ export async function GET(request: NextRequest) {
       console.error("[Admin inquiries] Database query failed:", error.code);
       return NextResponse.json(
         { message: "Unable to load inquiries right now." },
-        { status: 500, headers: noStoreHeaders },
+        { status: 500, headers: adminNoStoreHeaders },
       );
     }
 
-    return NextResponse.json({ inquiries: data ?? [] }, { headers: noStoreHeaders });
+    return NextResponse.json({ inquiries: data ?? [] }, { headers: adminNoStoreHeaders });
   } catch (error) {
     console.error(
       "[Admin inquiries] Service configuration error:",
@@ -49,7 +45,7 @@ export async function GET(request: NextRequest) {
     );
     return NextResponse.json(
       { message: "Inquiry storage is not configured on this server." },
-      { status: 503, headers: noStoreHeaders },
+      { status: 503, headers: adminNoStoreHeaders },
     );
   }
 }

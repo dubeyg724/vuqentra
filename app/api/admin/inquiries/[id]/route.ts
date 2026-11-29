@@ -1,36 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/admin/session";
+import {
+  adminNoStoreHeaders,
+  isValidUuid,
+  requireAdminSession,
+} from "@/lib/admin/http";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { InquiryStatus } from "@/types/inquiry";
 
 const allowedStatuses: InquiryStatus[] = ["new", "contacted", "in_progress", "closed"];
-const noStoreHeaders = { "Cache-Control": "no-store" };
 
 export async function PATCH(
   request: NextRequest,
-  context: RouteContext<"/api/admin/inquiries/[id]">,
+  context: { params: Promise<{ id: string }> },
 ) {
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== request.nextUrl.origin) {
-    return NextResponse.json(
-      { message: "Request origin could not be verified." },
-      { status: 403, headers: noStoreHeaders },
-    );
-  }
-
-  const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-  if (!verifyAdminSessionToken(token)) {
-    return NextResponse.json(
-      { message: "Admin sign-in required." },
-      { status: 401, headers: noStoreHeaders },
-    );
+  const auth = requireAdminSession(request, { requireSameOrigin: true });
+  if ("response" in auth) {
+    return auth.response;
   }
 
   const { id } = await context.params;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+  if (!isValidUuid(id)) {
     return NextResponse.json(
       { message: "Invalid inquiry ID." },
-      { status: 400, headers: noStoreHeaders },
+      { status: 400, headers: adminNoStoreHeaders },
     );
   }
 
@@ -40,7 +32,7 @@ export async function PATCH(
   } catch {
     return NextResponse.json(
       { message: "Choose a valid inquiry status." },
-      { status: 400, headers: noStoreHeaders },
+      { status: 400, headers: adminNoStoreHeaders },
     );
   }
 
@@ -48,7 +40,7 @@ export async function PATCH(
   if (typeof status !== "string" || !allowedStatuses.includes(status as InquiryStatus)) {
     return NextResponse.json(
       { message: "Choose a valid inquiry status." },
-      { status: 400, headers: noStoreHeaders },
+      { status: 400, headers: adminNoStoreHeaders },
     );
   }
   const nextStatus = status as InquiryStatus;
@@ -65,17 +57,17 @@ export async function PATCH(
       if (error?.code === "PGRST116") {
         return NextResponse.json(
           { message: "Inquiry not found." },
-          { status: 404, headers: noStoreHeaders },
+          { status: 404, headers: adminNoStoreHeaders },
         );
       }
       console.error("[Admin inquiries] Status update failed:", error?.code);
       return NextResponse.json(
         { message: "Unable to update this inquiry right now." },
-        { status: 500, headers: noStoreHeaders },
+        { status: 500, headers: adminNoStoreHeaders },
       );
     }
 
-    return NextResponse.json({ inquiry: data }, { headers: noStoreHeaders });
+    return NextResponse.json({ inquiry: data }, { headers: adminNoStoreHeaders });
   } catch (error) {
     console.error(
       "[Admin inquiries] Service configuration error:",
@@ -83,7 +75,59 @@ export async function PATCH(
     );
     return NextResponse.json(
       { message: "Inquiry storage is not configured on this server." },
-      { status: 503, headers: noStoreHeaders },
+      { status: 503, headers: adminNoStoreHeaders },
+    );
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  const auth = requireAdminSession(request, { requireSameOrigin: true });
+  if ("response" in auth) {
+    return auth.response;
+  }
+
+  const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return NextResponse.json(
+      { message: "Invalid inquiry ID." },
+      { status: 400, headers: adminNoStoreHeaders },
+    );
+  }
+
+  try {
+    const { data, error } = await getSupabaseAdminClient()
+      .from("project_inquiries")
+      .delete()
+      .eq("id", id)
+      .select("id")
+      .single();
+
+    if (error || !data) {
+      if (error?.code === "PGRST116") {
+        return NextResponse.json(
+          { message: "Inquiry not found." },
+          { status: 404, headers: adminNoStoreHeaders },
+        );
+      }
+      console.error("[Admin inquiries] Delete failed:", error?.code);
+      return NextResponse.json(
+        { message: "Unable to delete this inquiry right now." },
+        { status: 500, headers: adminNoStoreHeaders },
+      );
+    }
+
+    return NextResponse.json({ deletedId: data.id }, { headers: adminNoStoreHeaders });
+  } catch (error) {
+    console.error(
+      "[Admin inquiries] Service configuration error:",
+      error instanceof Error ? error.message : "Unknown error",
+    );
+    return NextResponse.json(
+      { message: "Inquiry storage is not configured on this server." },
+      { status: 503, headers: adminNoStoreHeaders },
     );
   }
 }

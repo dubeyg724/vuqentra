@@ -7,6 +7,21 @@ import { getSupabaseAdminClient, hasSupabaseServerConfig } from "@/lib/supabase/
 export const ADMIN_SESSION_COOKIE = "vuqentra_admin_session";
 export const ADMIN_SESSION_MAX_AGE_SECONDS = 60 * 60 * 8;
 
+export type AdminRole = "admin" | "super_admin";
+
+export interface AdminSessionUser {
+  username: string;
+  role: AdminRole;
+  source: "db" | "env";
+}
+
+interface SessionTokenPayload {
+  u: string;
+  r: AdminRole;
+  s: "db" | "env";
+  exp: number;
+}
+
 // Precomputed dummy hash used to equalize work when a username is missing in DB.
 const DUMMY_PASSWORD_HASH =
   "scrypt$16384$8$1$00000000000000000000000000000000$" + "00".repeat(64);
@@ -65,7 +80,7 @@ function constantTimeEqual(left: string, right: string) {
 async function verifyDatabaseAdminCredentials(
   username: string,
   password: string,
-): Promise<boolean | null> {
+): Promise<AdminSessionUser | null> {
   if (!hasSupabaseServerConfig()) {
     return null;
   }
@@ -73,7 +88,7 @@ async function verifyDatabaseAdminCredentials(
   try {
     const { data, error } = await getSupabaseAdminClient()
       .from("admin_users")
-      .select("password_hash, is_active")
+      .select("username, role, password_hash, is_active")
       .eq("username", username)
       .maybeSingle();
 
@@ -84,10 +99,19 @@ async function verifyDatabaseAdminCredentials(
 
     if (!data || !data.is_active) {
       await verifyAdminPassword(password, DUMMY_PASSWORD_HASH);
-      return false;
+      return null;
     }
 
-    return await verifyAdminPassword(password, data.password_hash);
+    const valid = await verifyAdminPassword(password, data.password_hash);
+    if (!valid) {
+      return null;
+    }
+
+    return {
+      username: data.username,
+      role: data.role === "super_admin" ? "super_admin" : "admin",
+      source: "db",
+    };
   } catch (error) {
     console.error(
       "[Admin auth] Unexpected database lookup error:",
@@ -104,67 +128,117 @@ async function verifyDatabaseAdminCredentials(
 export async function verifyAdminCredentials(
   username: unknown,
   password: unknown,
-): Promise<boolean> {
+): Promise<AdminSessionUser | null> {
   if (typeof username !== "string" || typeof password !== "string") {
-    return false;
+    return null;
   }
 
   const normalizedUsername = username.trim();
   if (!normalizedUsername || !password) {
-    return false;
+    return null;
   }
 
-  const dbResult = await verifyDatabaseAdminCredentials(normalizedUsername, password);
-  if (dbResult === true) {
-    return true;
+  const dbUser = await verifyDatabaseAdminCredentials(normalizedUsername, password);
+  if (dbUser) {
+    return dbUser;
   }
 
   const envConfig = getEnvAdminCredentials();
   if (!envConfig) {
-    return false;
+    return null;
   }
 
-  return (
+  if (
     constantTimeEqual(normalizedUsername, envConfig.username) &&
     constantTimeEqual(password, envConfig.password)
-  );
+  ) {
+    return {
+      username: envConfig.username,
+      role: "super_admin",
+      source: "env",
+    };
+  }
+
+  return null;
 }
 
-function signSession(expiry: string) {
+function signValue(value: string) {
   const sessionSecret = getSessionSecret();
   if (!sessionSecret) throw new Error("Admin session secret is not configured.");
 
   return createHmac("sha256", sessionSecret)
-    .update(`vuqentra-admin:${expiry}`)
+    .update(`vuqentra-admin:${value}`)
     .digest("base64url");
 }
 
-export function createAdminSessionToken() {
-  const expiry = String(Date.now() + ADMIN_SESSION_MAX_AGE_SECONDS * 1000);
-  return `${expiry}.${signSession(expiry)}`;
+export function createAdminSessionToken(
+  user: AdminSessionUser = { username: "admin", role: "super_admin", source: "env" },
+) {
+  const exp = Date.now() + ADMIN_SESSION_MAX_AGE_SECONDS * 1000;
+  const payload: SessionTokenPayload = {
+    u: user.username,
+    r: user.role,
+    s: user.source,
+    exp,
+  };
+  const encodedPayload = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  return `${encodedPayload}.${signValue(encodedPayload)}`;
 }
 
-export function verifyAdminSessionToken(token: string | undefined | null) {
-  if (!token || !getSessionSecret()) return false;
-
-  const [expiry, signature, ...extraParts] = token.split(".");
-  if (!expiry || !signature || extraParts.length > 0 || !/^\d+$/.test(expiry)) {
-    return false;
-  }
-
-  const expiresAt = Number(expiry);
+function isValidExpiry(expiresAt: number) {
   const now = Date.now();
-  if (
-    !Number.isSafeInteger(expiresAt) ||
-    expiresAt <= now ||
-    expiresAt > now + ADMIN_SESSION_MAX_AGE_SECONDS * 1000 + 60_000
-  ) {
-    return false;
+  return (
+    Number.isSafeInteger(expiresAt) &&
+    expiresAt > now &&
+    expiresAt <= now + ADMIN_SESSION_MAX_AGE_SECONDS * 1000 + 60_000
+  );
+}
+
+export function verifyAdminSession(token: string | undefined | null): AdminSessionUser | null {
+  if (!token || !getSessionSecret()) return null;
+
+  const [part, signature, ...extraParts] = token.split(".");
+  if (!part || !signature || extraParts.length > 0) {
+    return null;
   }
 
   try {
-    return constantTimeEqual(signature, signSession(expiry));
+    if (!constantTimeEqual(signature, signValue(part))) {
+      return null;
+    }
   } catch {
-    return false;
+    return null;
   }
+
+  // Backward compatibility with legacy `${expiry}.${hmac}` cookies.
+  if (/^\d+$/.test(part)) {
+    const expiresAt = Number(part);
+    if (!isValidExpiry(expiresAt)) return null;
+    return { username: "admin", role: "super_admin", source: "env" };
+  }
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(part, "base64url").toString("utf8"),
+    ) as Partial<SessionTokenPayload>;
+
+    if (
+      typeof parsed.u !== "string" ||
+      !parsed.u ||
+      (parsed.r !== "admin" && parsed.r !== "super_admin") ||
+      (parsed.s !== "db" && parsed.s !== "env") ||
+      typeof parsed.exp !== "number" ||
+      !isValidExpiry(parsed.exp)
+    ) {
+      return null;
+    }
+
+    return { username: parsed.u, role: parsed.r, source: parsed.s };
+  } catch {
+    return null;
+  }
+}
+
+export function verifyAdminSessionToken(token: string | undefined | null) {
+  return verifyAdminSession(token) !== null;
 }

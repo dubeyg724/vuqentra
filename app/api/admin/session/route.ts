@@ -5,33 +5,27 @@ import {
   createAdminSessionToken,
   isAdminConfigured,
   verifyAdminCredentials,
-  verifyAdminSessionToken,
+  verifyAdminSession,
 } from "@/lib/admin/session";
+import { adminNoStoreHeaders, isSameOriginRequest } from "@/lib/admin/http";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limiter";
 
-const noStoreHeaders = { "Cache-Control": "no-store" };
-
-function isSameOrigin(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  return Boolean(origin && origin === request.nextUrl.origin);
-}
-
 export async function GET(request: NextRequest) {
+  const user = verifyAdminSession(request.cookies.get(ADMIN_SESSION_COOKIE)?.value);
   return NextResponse.json(
     {
-      authenticated: verifyAdminSessionToken(
-        request.cookies.get(ADMIN_SESSION_COOKIE)?.value,
-      ),
+      authenticated: user !== null,
+      user,
     },
-    { headers: noStoreHeaders },
+    { headers: adminNoStoreHeaders },
   );
 }
 
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       { message: "Request origin could not be verified." },
-      { status: 403, headers: noStoreHeaders },
+      { status: 403, headers: adminNoStoreHeaders },
     );
   }
 
@@ -42,7 +36,7 @@ export async function POST(request: NextRequest) {
       {
         status: 429,
         headers: {
-          ...noStoreHeaders,
+          ...adminNoStoreHeaders,
           "Retry-After": String(rateLimit.resetSeconds),
         },
       },
@@ -62,7 +56,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json(
       { message: "Admin access is not configured on this server." },
-      { status: 503, headers: noStoreHeaders },
+      { status: 503, headers: adminNoStoreHeaders },
     );
   }
 
@@ -70,7 +64,7 @@ export async function POST(request: NextRequest) {
   if (contentLength > 8_192) {
     return NextResponse.json(
       { message: "Sign-in request is too large." },
-      { status: 413, headers: noStoreHeaders },
+      { status: 413, headers: adminNoStoreHeaders },
     );
   }
 
@@ -80,7 +74,7 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json(
       { message: "Enter your admin username and password." },
-      { status: 400, headers: noStoreHeaders },
+      { status: 400, headers: adminNoStoreHeaders },
     );
   }
 
@@ -89,17 +83,24 @@ export async function POST(request: NextRequest) {
       ? (body as { username?: unknown; password?: unknown })
       : {};
 
-  if (!(await verifyAdminCredentials(credentials.username, credentials.password))) {
+  const authenticatedUser = await verifyAdminCredentials(
+    credentials.username,
+    credentials.password,
+  );
+  if (!authenticatedUser) {
     return NextResponse.json(
       { message: "The username or password is incorrect." },
-      { status: 401, headers: noStoreHeaders },
+      { status: 401, headers: adminNoStoreHeaders },
     );
   }
 
-  const response = NextResponse.json({ authenticated: true }, { headers: noStoreHeaders });
+  const response = NextResponse.json(
+    { authenticated: true, user: authenticatedUser },
+    { headers: adminNoStoreHeaders },
+  );
   response.cookies.set({
     name: ADMIN_SESSION_COOKIE,
-    value: createAdminSessionToken(),
+    value: createAdminSessionToken(authenticatedUser),
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
@@ -110,14 +111,17 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!isSameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       { message: "Request origin could not be verified." },
-      { status: 403, headers: noStoreHeaders },
+      { status: 403, headers: adminNoStoreHeaders },
     );
   }
 
-  const response = NextResponse.json({ authenticated: false }, { headers: noStoreHeaders });
+  const response = NextResponse.json(
+    { authenticated: false, user: null },
+    { headers: adminNoStoreHeaders },
+  );
   response.cookies.set({
     name: ADMIN_SESSION_COOKIE,
     value: "",
