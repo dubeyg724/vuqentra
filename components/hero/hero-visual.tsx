@@ -10,17 +10,21 @@ export function HeroVisual() {
 
   return (
     <div className="relative w-full select-none">
-      {/* Subtle warm sand backdrop */}
+      {/* Layered Warm Sand & Paper Architectural Frame */}
       <div
-        className="pointer-events-none absolute -inset-4 sm:-inset-6 rounded-3xl bg-sand opacity-75 -z-10"
+        className="pointer-events-none absolute -inset-3 sm:-inset-5 rounded-[28px] bg-sand border border-ink-subtle -z-10"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-3 -right-3 w-28 h-28 rounded-3xl bg-paper border border-ink-subtle hidden sm:block -z-20"
         aria-hidden="true"
       />
 
-      {/* Single Coherent Product Showcase Container */}
+      {/* Coherent Interactive Product Showcase */}
       <motion.div
-        initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
+        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.15, ease: editorialEase }}
+        transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 0.14, ease: editorialEase }}
         className="relative z-10"
       >
         <ProductSuiteMockup />

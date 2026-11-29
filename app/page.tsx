@@ -3,6 +3,7 @@ import { Hero } from "@/components/sections/Hero";
 import { TrustBar } from "@/components/home/trust-bar";
 import { ProductsByVuqentra } from "@/components/home/products-by-vuqentra";
 import { Services } from "@/components/sections/Services";
+import { HomeWorkShowcase } from "@/components/home/work-showcase";
 import { StudioStatement } from "@/components/home/studio-statement";
 import { HowVuqentraWorks } from "@/components/home/testimonial";
 import { ContactSection } from "@/components/sections/ContactSection";
@@ -17,6 +18,7 @@ export default function Home() {
         <TrustBar />
         <ProductsByVuqentra />
         <Services />
+        <HomeWorkShowcase />
         <StudioStatement />
         <HowVuqentraWorks />
         <ContactSection />
