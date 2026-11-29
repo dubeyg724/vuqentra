@@ -7,6 +7,8 @@ import {
   verifyAdminSessionToken,
 } from "@/lib/admin/session";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Inquiry Inbox | Vuqentra Admin",
   robots: { index: false, follow: false },
