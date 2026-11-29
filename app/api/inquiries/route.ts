@@ -132,7 +132,12 @@ export async function POST(req: NextRequest): Promise<NextResponse<InquiryApiRes
       .single();
 
     if (error) {
-      console.error("[Inquiry API] Database insertion error code:", error.code);
+      console.error("[Inquiry API] Database insertion error:", {
+        code: error.code,
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+      });
       return NextResponse.json(
         {
           success: false,
@@ -154,8 +159,11 @@ export async function POST(req: NextRequest): Promise<NextResponse<InquiryApiRes
       },
       { status: 201 }
     );
-  } catch {
-    console.error("[Inquiry API] Unexpected server exception occurred");
+  } catch (error) {
+    console.error(
+      "[Inquiry API] Unexpected server exception occurred:",
+      error instanceof Error ? error.message : error
+    );
     return NextResponse.json(
       {
         success: false,
