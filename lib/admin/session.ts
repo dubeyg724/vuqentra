@@ -12,7 +12,7 @@ const DUMMY_PASSWORD_HASH =
   "scrypt$16384$8$1$00000000000000000000000000000000$" + "00".repeat(64);
 
 function getSessionSecret(): string | null {
-  const sessionSecret = process.env.ADMIN_SESSION_SECRET;
+  const sessionSecret = process.env.ADMIN_SESSION_SECRET?.trim();
   if (!sessionSecret || sessionSecret.length < 32) {
     return null;
   }

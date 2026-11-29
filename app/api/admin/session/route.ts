@@ -50,6 +50,16 @@ export async function POST(request: NextRequest) {
   }
 
   if (!isAdminConfigured()) {
+    console.error("[Admin auth] Admin access is not configured:", {
+      hasSessionSecret: Boolean(
+        process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.trim().length >= 32,
+      ),
+      hasSupabase: Boolean(
+        (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)?.trim() &&
+          (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY)?.trim(),
+      ),
+      hasEnvCredentials: Boolean(process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD),
+    });
     return NextResponse.json(
       { message: "Admin access is not configured on this server." },
       { status: 503, headers: noStoreHeaders },
