@@ -20,7 +20,7 @@ interface ProjectVisualProps {
 
 export function ProjectVisual({ mockupType }: ProjectVisualProps) {
   if (mockupType === "property-mgmt") {
-    // STAYORA - Property Management Interface Mockup
+    // BOOKITSTAYS - Property Management Interface Mockup
     return (
       <div className="w-full bg-[#FFFFFF] rounded-xl border border-[#302B27]/12 shadow-[0_15px_35px_-10px_rgba(48,43,39,0.08)] overflow-hidden text-xs text-[#302B27]">
         {/* Browser Chrome Header */}
@@ -30,7 +30,7 @@ export function ProjectVisual({ mockupType }: ProjectVisualProps) {
             <span className="w-2.5 h-2.5 rounded-full bg-[#302B27]/20" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#302B27]/20" />
             <span className="ml-2 font-mono text-[#71645A] font-medium">
-              stayora.app/properties/overview
+              bookitstays.app/properties/overview
             </span>
           </div>
           <span className="px-2 py-0.5 rounded bg-[#D5A98C]/25 text-[#873F30] font-mono text-[10px] font-semibold">

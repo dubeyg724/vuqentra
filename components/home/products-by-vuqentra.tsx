@@ -22,7 +22,7 @@ interface SecondaryProduct {
   alt: string;
 }
 
-const STAYORA_HIGHLIGHTS = [
+const BOOKITSTAYS_HIGHLIGHTS = [
   "Property, room & bed allocation",
   "Resident onboarding & digital leases",
   "Automated rent ledger & receipts",
@@ -78,7 +78,7 @@ function BrowserWindowDots() {
   );
 }
 
-function StayoraShowcasePreview() {
+function BookitStaysShowcasePreview() {
   return (
     <div className="relative rounded-2xl bg-sand border border-ink-subtle p-3.5 sm:p-5 overflow-hidden">
       {/* Desktop App Screenshot Frame */}
@@ -87,7 +87,7 @@ function StayoraShowcasePreview() {
           <div className="flex items-center gap-2 min-w-0">
             <BrowserWindowDots />
             <span className="font-mono text-[10px] text-ink-muted truncate">
-              stayora.app/dashboard
+              bookitstays.app/dashboard
             </span>
           </div>
           <span className="px-2 py-0.5 rounded-full bg-white border border-ink-subtle font-mono text-[9px] text-espresso-ink shrink-0">
@@ -98,7 +98,7 @@ function StayoraShowcasePreview() {
         <div className="relative w-full aspect-[16/10] bg-white overflow-hidden">
           <Image
             src="/images/products/stayora-desktop.png"
-            alt="Stayora property management dashboard displaying occupancy trends, monthly collections, and recent resident activity"
+            alt="BookitStays property management dashboard displaying occupancy trends, monthly collections, and recent resident activity"
             fill
             sizes="(max-width: 1024px) 100vw, 55vw"
             className="object-cover object-top"
@@ -112,7 +112,7 @@ function StayoraShowcasePreview() {
         <div className="relative w-full aspect-[9/19] rounded-[14px] overflow-hidden bg-white border border-ink-subtle">
           <Image
             src="/images/products/stayora-mobile.png"
-            alt="Stayora mobile dashboard layout preview"
+            alt="BookitStays mobile dashboard layout preview"
             fill
             sizes="160px"
             className="object-cover object-top"
@@ -195,7 +195,7 @@ export function ProductsByVuqentra() {
           </Link>
         </div>
 
-        {/* Asymmetrical Editorial Showcase: Featured Product 01 (Stayora) */}
+        {/* Asymmetrical Editorial Showcase: Featured Product 01 (BookitStays) */}
         <article className="hp-card rounded-3xl p-5 sm:p-8 lg:p-10 shadow-sm mb-6 lg:mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Editorial Summary */}
@@ -212,7 +212,7 @@ export function ProductsByVuqentra() {
 
               <div className="space-y-2.5">
                 <h3 className="font-serif text-3xl sm:text-4xl font-normal text-espresso-ink tracking-tight">
-                  Stayora
+                  BookitStays
                 </h3>
                 <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
                   Rental property management and student accommodation booking, with tools for residents, bookings, leases, payments, and maintenance.
@@ -220,7 +220,7 @@ export function ProductsByVuqentra() {
               </div>
 
               <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 pt-1 text-xs sm:text-sm text-espresso-ink">
-                {STAYORA_HIGHLIGHTS.map((item) => (
+                {BOOKITSTAYS_HIGHLIGHTS.map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <CheckCircle2
                       aria-hidden="true"
@@ -247,7 +247,7 @@ export function ProductsByVuqentra() {
 
             {/* Right Large Product Showcase (Real Desktop + Mobile Captures) */}
             <div className="lg:col-span-7">
-              <StayoraShowcasePreview />
+              <BookitStaysShowcasePreview />
             </div>
           </div>
         </article>

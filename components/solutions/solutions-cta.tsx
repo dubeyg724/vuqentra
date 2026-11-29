@@ -51,13 +51,13 @@ export function SolutionsCta() {
             </Link>
 
             <a
-              href="https://wa.me/9179176239"
+              href="https://wa.me/919179176239"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-[#FFFFFF]/10 border border-[#FFFFFF]/20 text-[#F5F0E8] text-sm font-semibold transition-all duration-300 hover:bg-[#FFFFFF]/20 hover:border-[#FFFFFF]/40"
             >
               <MessageCircle className="w-4 h-4 text-[#D5A98C]" />
-              <span>WhatsApp: +91 79176239</span>
+              <span>WhatsApp: +91 91791 76239</span>
             </a>
           </div>
 

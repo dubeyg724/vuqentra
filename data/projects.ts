@@ -13,8 +13,8 @@ export interface Project {
 
 export const SELECTED_PROJECTS: Project[] = [
   {
-    id: "stayora",
-    title: "Stayora",
+    id: "bookitstays",
+    title: "BookitStays",
     category: "Property Management SaaS",
     tagline: "End-to-end rental operations and resident lifecycle platform.",
     description:
