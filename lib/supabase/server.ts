@@ -10,6 +10,12 @@ let cachedAdminClient: SupabaseClient | null = null;
  * CRITICAL SECURITY RULE:
  * This client and its key must NEVER be imported or used in client components.
  */
+export function hasSupabaseServerConfig(): boolean {
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  return Boolean(supabaseUrl && serviceRoleKey);
+}
+
 export function getSupabaseAdminClient(): SupabaseClient {
   if (cachedAdminClient) {
     return cachedAdminClient;

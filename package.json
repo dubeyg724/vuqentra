@@ -7,7 +7,8 @@
     "dev": "node scripts/build-css.js && next dev",
     "build": "node scripts/build-css.js && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:admin": "node scripts/seed-admin.cjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

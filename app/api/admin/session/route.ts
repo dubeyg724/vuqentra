@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       ? (body as { username?: unknown; password?: unknown })
       : {};
 
-  if (!verifyAdminCredentials(credentials.username, credentials.password)) {
+  if (!(await verifyAdminCredentials(credentials.username, credentials.password))) {
     return NextResponse.json(
       { message: "The username or password is incorrect." },
       { status: 401, headers: noStoreHeaders },
