@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { ArrowUpRight, CheckCircle2, Loader2, AlertCircle, RotateCcw } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
 import {
   SERVICE_OPTIONS,
   BUDGET_OPTIONS,
@@ -139,17 +138,9 @@ export function InquiryForm() {
 
   return (
     <div className="relative w-full">
-      <AnimatePresence mode="wait">
-        {successResponse ? (
-          /* Success Confirmation Card (Only shown AFTER database confirms insertion) */
-          <motion.div
-            key="success-card"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="p-8 sm:p-10 rounded-2xl bg-paper border border-ink-subtle text-espresso-ink space-y-6 shadow-sm"
-          >
+      {successResponse ? (
+        /* Success Confirmation Card (Only shown AFTER database confirms insertion) */
+        <div className="p-8 sm:p-10 rounded-2xl bg-paper border border-ink-subtle text-espresso-ink space-y-6 shadow-sm">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-sand text-terracotta-accessible flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-6 h-6" />
@@ -194,18 +185,14 @@ export function InquiryForm() {
                 <span>Submit Another Inquiry</span>
               </button>
             </div>
-          </motion.div>
-        ) : (
-          /* Main Project Inquiry Form */
-          <motion.form
-            key="inquiry-form"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onSubmit={handleSubmit}
-            noValidate
-            className="space-y-4 sm:space-y-5"
-          >
+          </div>
+      ) : (
+        /* Main Project Inquiry Form */
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-4 sm:space-y-5"
+        >
             {/* Global Error Banner */}
             {generalError && (
               <div className="p-4 rounded-xl bg-paper border border-terracotta-accessible text-terracotta-accessible flex items-start gap-3 text-xs leading-relaxed">
@@ -439,9 +426,8 @@ export function InquiryForm() {
                 Your inquiry details are kept strictly confidential.
               </span>
             </div>
-          </motion.form>
-        )}
-      </AnimatePresence>
+        </form>
+      )}
     </div>
   );
 }

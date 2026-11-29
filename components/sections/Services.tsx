@@ -14,7 +14,6 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 interface ServiceItem {
   num: string;
@@ -132,8 +131,6 @@ const services: ServiceItem[] = [
 
 export function Services() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
-  const shouldReduceMotion = Boolean(useReducedMotion());
-  const editorialEase = [0.16, 1, 0.3, 1] as const;
 
   const toggleAccordion = (index: number) => {
     setExpandedIndex(expandedIndex === index ? null : index);
@@ -142,17 +139,11 @@ export function Services() {
   return (
     <section
       id="services"
-      className="scroll-mt-24 py-20 sm:py-28 lg:py-32 bg-sand border-t border-ink-subtle relative overflow-hidden"
+      className="scroll-mt-24 below-fold-section py-20 sm:py-28 lg:py-32 bg-sand border-t border-ink-subtle relative overflow-hidden"
     >
       <Container size="wide">
         {/* Section Header */}
-        <motion.div
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, ease: editorialEase }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 pb-8 border-b border-ink-subtle"
-        >
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 pb-8 border-b border-ink-subtle">
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.22em] uppercase text-terracotta-accessible">
               <span className="w-2 h-2 rounded-full bg-terracotta-accent" aria-hidden="true" />
@@ -174,7 +165,7 @@ export function Services() {
             <span>Discuss a project</span>
             <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
-        </motion.div>
+        </div>
 
         {/* Varied 6-Column Editorial Bento Grid (2 Featured + 3 Standard Cards) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5 mb-8">
@@ -199,22 +190,12 @@ export function Services() {
                   : "bg-white text-espresso-ink border-ink-subtle hover-border-terracotta";
 
             return (
-              <motion.button
+              <button
                 key={svc.num}
                 type="button"
                 onClick={() => setExpandedIndex(idx)}
                 aria-expanded={isSelected}
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{
-                  duration: 0.45,
-                  delay: shouldReduceMotion ? 0 : idx * 0.05,
-                  ease: editorialEase,
-                }}
-                className={`${spanClass} text-left p-5 sm:p-6 rounded-3xl border transition-all duration-200 cursor-pointer flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B34A24] ${
-                  shouldReduceMotion ? "" : "hover:-translate-y-0.5"
-                } ${surfaceClass}`}
+                className={`${spanClass} text-left p-5 sm:p-6 rounded-3xl border transition-all duration-200 cursor-pointer flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B34A24] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${surfaceClass}`}
               >
                 <div className="space-y-4">
                   {/* Top Row: Number, Business Need Tag & Icon */}
@@ -310,25 +291,20 @@ export function Services() {
                     <Plus className="w-3.5 h-3.5 text-ink-muted" />
                   )}
                 </div>
-              </motion.button>
+              </button>
             );
           })}
         </div>
 
         {/* Selected Category Expanded Detail Panel */}
-        <AnimatePresence mode="wait">
-          {expandedIndex !== null && (() => {
-            const svc = services[expandedIndex];
-            const Icon = svc.icon;
-            return (
-              <motion.div
-                key={`detail-${svc.num}`}
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.24, ease: editorialEase }}
-                className="p-6 sm:p-8 lg:p-10 rounded-3xl bg-white border border-ink-subtle shadow-sm"
-              >
+        {expandedIndex !== null && (() => {
+          const svc = services[expandedIndex];
+          const Icon = svc.icon;
+          return (
+            <div
+              key={`detail-${svc.num}`}
+              className="p-6 sm:p-8 lg:p-10 rounded-3xl bg-white border border-ink-subtle shadow-sm"
+            >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                   <div className="lg:col-span-7 space-y-5">
                     <div className="flex items-center justify-between gap-4">
@@ -408,10 +384,9 @@ export function Services() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })()}
-        </AnimatePresence>
       </Container>
     </section>
   );

@@ -1,27 +1,19 @@
-"use client";
-
 import React from "react";
 import { Container } from "@/components/ui/container";
-import { useReducedMotion } from "motion/react";
+
+const PLATFORMS = [
+  { name: "WordPress", symbol: "W" },
+  { name: "WooCommerce", symbol: "✦" },
+  { name: "Next.js", symbol: "▲" },
+  { name: "React", symbol: "⚛" },
+  { name: "TypeScript", symbol: "TS" },
+  { name: "Stripe", symbol: "⚡" },
+  { name: "Node.js", symbol: "■" },
+  { name: "PostgreSQL", symbol: "❖" },
+  { name: "Tailwind CSS", symbol: "≈" },
+];
 
 export function TrustBar() {
-  const shouldReduceMotion = useReducedMotion();
-
-  const platforms = [
-    { name: "WordPress", symbol: "W" },
-    { name: "WooCommerce", symbol: "✦" },
-    { name: "Next.js", symbol: "▲" },
-    { name: "React", symbol: "⚛" },
-    { name: "TypeScript", symbol: "TS" },
-    { name: "Stripe", symbol: "⚡" },
-    { name: "Node.js", symbol: "■" },
-    { name: "PostgreSQL", symbol: "❖" },
-    { name: "Tailwind CSS", symbol: "≈" },
-  ];
-
-  // Duplicate for seamless 100% infinite marquee loop
-  const marqueeItems = [...platforms, ...platforms];
-
   return (
     <section
       aria-label="Platforms and technologies we build with"
@@ -35,7 +27,7 @@ export function TrustBar() {
             <span className="w-4 h-px bg-terracotta-accent hidden md:inline-block" aria-hidden="true" />
           </div>
 
-          {/* Marquee Container with Warm Sand Edge Masks & Reduced-Motion Static Fallback */}
+          {/* Marquee Container with Warm Sand Edge Masks & CSS Reduced-Motion Fallback */}
           <div className="relative overflow-hidden w-full flex-1" tabIndex={0}>
             <div
               className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-16 z-10"
@@ -48,17 +40,23 @@ export function TrustBar() {
               aria-hidden="true"
             />
 
-            <div
-              className={`flex items-center gap-8 sm:gap-12 lg:gap-14 ${
-                shouldReduceMotion
-                  ? "flex-wrap justify-center md:justify-end"
-                  : "animate-marquee"
-              }`}
-            >
-              {(shouldReduceMotion ? platforms : marqueeItems).map((item, idx) => (
+            <div className="flex items-center gap-8 sm:gap-12 lg:gap-14 animate-marquee">
+              {PLATFORMS.map((item) => (
                 <div
-                  key={`${item.name}-${idx}`}
+                  key={`a-${item.name}`}
                   className="group flex items-center gap-2 text-sm sm:text-base font-serif font-medium text-espresso-ink opacity-85 hover:opacity-100 hover-terracotta transition-colors cursor-default shrink-0"
+                >
+                  <span className="text-xs font-mono text-ink-muted group-hover-terracotta transition-colors">
+                    {item.symbol}
+                  </span>
+                  <span className="tracking-tight">{item.name}</span>
+                </div>
+              ))}
+              {PLATFORMS.map((item) => (
+                <div
+                  key={`b-${item.name}`}
+                  aria-hidden="true"
+                  className="marquee-duplicate group flex items-center gap-2 text-sm sm:text-base font-serif font-medium text-espresso-ink opacity-85 hover:opacity-100 hover-terracotta transition-colors cursor-default shrink-0"
                 >
                   <span className="text-xs font-mono text-ink-muted group-hover-terracotta transition-colors">
                     {item.symbol}

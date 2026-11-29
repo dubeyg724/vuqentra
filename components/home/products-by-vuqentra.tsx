@@ -1,5 +1,3 @@
-"use client";
-
 import {
   ArrowUpRight,
   Building2,
@@ -10,7 +8,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 import { Container } from "@/components/ui/container";
 
 interface SecondaryProduct {
@@ -42,7 +39,7 @@ const SECONDARY_PRODUCTS: SecondaryProduct[] = [
     highlights: ["Shift timeline", "Job assignment", "Crew check-ins"],
     icon: ClipboardCheck,
     domainLabel: "crewtaskflow.app/employer",
-    image: "/images/products/crewtaskflow.png",
+    image: "/images/products/crewtaskflow.webp",
     alt: "CrewTaskFlow employer operations dashboard showing active tasks and team overview",
   },
   {
@@ -54,7 +51,7 @@ const SECONDARY_PRODUCTS: SecondaryProduct[] = [
     highlights: ["Touch register", "Split tickets", "Catalog sync"],
     icon: ShoppingBag,
     domainLabel: "mypos.app/register",
-    image: "/images/products/mypos.png",
+    image: "/images/products/mypos.webp",
     alt: "MyPOS retail checkout interface with product catalog, order cart, and payment controls",
   },
   {
@@ -66,7 +63,7 @@ const SECONDARY_PRODUCTS: SecondaryProduct[] = [
     highlights: ["Pitch calendar", "Match slots", "Club rosters"],
     icon: Trophy,
     domainLabel: "squadora.app",
-    image: "/images/products/squadora.png",
+    image: "/images/products/squadora.webp",
     alt: "Squadora cricket club and turf management workspace showing match split settlement and UPI dues tracking",
   },
 ];
@@ -81,7 +78,7 @@ function BrowserWindowDots() {
   );
 }
 
-function BookitStaysShowcasePreview({ reducedMotion }: { reducedMotion: boolean }) {
+function BookitStaysShowcasePreview() {
   return (
     <div className="group relative rounded-2xl bg-sand border border-ink-subtle p-3.5 sm:p-5 overflow-hidden">
       {/* Desktop App Screenshot Frame */}
@@ -100,29 +97,27 @@ function BookitStaysShowcasePreview({ reducedMotion }: { reducedMotion: boolean 
 
         <div className="relative w-full aspect-[16/10] bg-white overflow-hidden">
           <Image
-            src="/images/products/stayora-desktop.png"
+            src="/images/products/stayora-desktop.webp"
             alt="BookitStays property management dashboard displaying occupancy trends, monthly collections, and recent resident activity"
             fill
+            quality={82}
+            decoding="async"
             sizes="(max-width: 1024px) 100vw, 55vw"
-            className={`object-cover object-top ${
-              reducedMotion ? "" : "transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-            }`}
+            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         </div>
       </div>
 
       {/* Overlapping Mobile Responsive Preview Frame */}
-      <div
-        className={`hidden sm:block absolute bottom-8 right-5 w-[132px] lg:w-[144px] rounded-[20px] bg-espresso-ink p-1.5 shadow-xl border border-ink-subtle z-10 ${
-          reducedMotion ? "" : "transition-transform duration-500 ease-out group-hover:-translate-y-1.5"
-        }`}
-      >
+      <div className="hidden sm:block absolute bottom-8 right-5 w-[132px] lg:w-[144px] rounded-[20px] bg-espresso-ink p-1.5 shadow-xl border border-ink-subtle z-10 transition-transform duration-500 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
         <div className="mx-auto w-9 h-1 rounded-full bg-ivory opacity-25 mb-1.5" />
         <div className="relative w-full aspect-[9/19] rounded-[14px] overflow-hidden bg-white border border-ink-subtle">
           <Image
-            src="/images/products/stayora-mobile.png"
+            src="/images/products/stayora-mobile.webp"
             alt="BookitStays mobile dashboard layout preview"
             fill
+            quality={82}
+            decoding="async"
             sizes="160px"
             className="object-cover object-top"
           />
@@ -137,13 +132,7 @@ function BookitStaysShowcasePreview({ reducedMotion }: { reducedMotion: boolean 
   );
 }
 
-function SecondaryProductPreview({
-  product,
-  reducedMotion,
-}: {
-  product: SecondaryProduct;
-  reducedMotion: boolean;
-}) {
+function SecondaryProductPreview({ product }: { product: SecondaryProduct }) {
   return (
     <div className="rounded-2xl bg-paper border border-ink-subtle p-3 sm:p-3.5 space-y-2.5">
       <div className="rounded-xl bg-white border border-ink-subtle overflow-hidden shadow-xs">
@@ -164,10 +153,10 @@ function SecondaryProductPreview({
             src={product.image}
             alt={product.alt}
             fill
+            quality={82}
+            decoding="async"
             sizes="(max-width: 1024px) 100vw, 33vw"
-            className={`object-cover object-top ${
-              reducedMotion ? "" : "transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-            }`}
+            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         </div>
       </div>
@@ -181,23 +170,14 @@ function SecondaryProductPreview({
 }
 
 export function ProductsByVuqentra() {
-  const shouldReduceMotion = Boolean(useReducedMotion());
-  const editorialEase = [0.16, 1, 0.3, 1] as const;
-
   return (
     <section
       id="products"
-      className="scroll-mt-24 bg-ivory border-t border-ink-subtle py-20 sm:py-24 lg:py-28 select-none"
+      className="scroll-mt-24 below-fold-section bg-ivory border-t border-ink-subtle py-20 sm:py-24 lg:py-28 select-none"
     >
       <Container size="wide">
         {/* Section Header */}
-        <motion.div
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, ease: editorialEase }}
-          className="mb-10 sm:mb-14 pb-8 border-b border-ink-subtle flex flex-col lg:flex-row lg:items-end justify-between gap-6"
-        >
+        <div className="mb-10 sm:mb-14 pb-8 border-b border-ink-subtle flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-4">
             <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-accessible">
               <span className="w-2 h-2 rounded-full bg-terracotta-accent" aria-hidden="true" />
@@ -220,16 +200,10 @@ export function ProductsByVuqentra() {
             <span>Ask about early access</span>
             <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
           </Link>
-        </motion.div>
+        </div>
 
         {/* Featured Product 01: BookitStays */}
-        <motion.article
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.65, ease: editorialEase }}
-          className="hp-card rounded-3xl p-5 sm:p-8 lg:p-10 shadow-sm mb-6 lg:mb-8"
-        >
+        <article className="hp-card rounded-3xl p-5 sm:p-8 lg:p-10 shadow-sm mb-6 lg:mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-5 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -280,26 +254,18 @@ export function ProductsByVuqentra() {
             </div>
 
             <div className="lg:col-span-7">
-              <BookitStaysShowcasePreview reducedMotion={shouldReduceMotion} />
+              <BookitStaysShowcasePreview />
             </div>
           </div>
-        </motion.article>
+        </article>
 
         {/* Secondary Products Row: 02 CrewTaskFlow, 03 MyPOS, 04 Squadora */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {SECONDARY_PRODUCTS.map((product, idx) => {
+          {SECONDARY_PRODUCTS.map((product) => {
             const Icon = product.icon;
             return (
-              <motion.article
+              <article
                 key={product.name}
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{
-                  duration: 0.55,
-                  delay: shouldReduceMotion ? 0 : idx * 0.08,
-                  ease: editorialEase,
-                }}
                 className="group hp-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover-border-terracotta hover:shadow-md"
               >
                 <div className="space-y-4">
@@ -321,10 +287,7 @@ export function ProductsByVuqentra() {
                   </div>
 
                   {/* Product Screenshot Preview */}
-                  <SecondaryProductPreview
-                    product={product}
-                    reducedMotion={shouldReduceMotion}
-                  />
+                  <SecondaryProductPreview product={product} />
 
                   {/* Name & Description */}
                   <div className="space-y-2 pt-1">
@@ -362,7 +325,7 @@ export function ProductsByVuqentra() {
                     </Link>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
   Building2,
   CheckCircle2,
@@ -38,7 +37,6 @@ const TAB_CONFIG: { id: ShowcaseTab; label: string; url: string; title: string }
 
 export function ProductSuiteMockup() {
   const [activeTab, setActiveTab] = useState<ShowcaseTab>("kielder");
-  const shouldReduceMotion = useReducedMotion();
   const activeConfig = TAB_CONFIG.find((t) => t.id === activeTab) ?? TAB_CONFIG[0];
 
   return (
@@ -95,9 +93,7 @@ export function ProductSuiteMockup() {
                 }`}
               >
                 {isSelected && (
-                  <motion.span
-                    layoutId={shouldReduceMotion ? undefined : "heroShowcaseActiveTab"}
-                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  <span
                     className="absolute inset-0 rounded-lg bg-terracotta-accessible shadow-xs"
                     aria-hidden="true"
                   />
@@ -111,14 +107,7 @@ export function ProductSuiteMockup() {
 
       {/* Showcase Viewer Canvas (White #FFFFFF) */}
       <div className="p-4 sm:p-6 bg-white space-y-4">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          >
+        <div>
             {activeTab === "kielder" && (
               <div className="space-y-4">
                 <div className="rounded-2xl bg-espresso-ink text-ivory p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -323,8 +312,7 @@ export function ProductSuiteMockup() {
                 </div>
               </div>
             )}
-          </motion.div>
-        </AnimatePresence>
+        </div>
 
         {/* Visible Illustrative Concept Disclaimer */}
         <div className="pt-3 border-t border-ink-subtle flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-ink-muted">

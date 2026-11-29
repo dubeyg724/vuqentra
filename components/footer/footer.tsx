@@ -1,15 +1,9 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
 import { Container } from "@/components/ui/container";
+import { ScrollToTopButton } from "@/components/footer/scroll-to-top-button";
 
 export function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
     <footer className="w-full select-none section-dark-editorial border-t border-dark-hairline py-16 sm:py-20 lg:py-24 overflow-hidden">
       {/* Subtle warm ambient glow */}
@@ -68,14 +62,7 @@ export function Footer() {
               </Link>
             </nav>
 
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="w-10 h-10 rounded-full dark-editorial-pill flex items-center justify-center text-ivory hover-bg-terracotta transition-all cursor-pointer self-end sm:self-auto shrink-0"
-              aria-label="Scroll to top"
-            >
-              <ArrowUp className="w-4 h-4" />
-            </button>
+            <ScrollToTopButton />
           </div>
 
           {/* Bottom Legal / Studio Note */}

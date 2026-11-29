@@ -1,9 +1,6 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Code2, Compass, Layers, MessageSquare } from "lucide-react";
-import { motion, useReducedMotion, type Variants } from "motion/react";
 import { Container } from "@/components/ui/container";
 
 const STUDIO_PILLARS = [
@@ -31,72 +28,31 @@ const STUDIO_PILLARS = [
 ];
 
 export function StudioStatement() {
-  const shouldReduceMotion = Boolean(useReducedMotion());
-  const editorialEase = [0.16, 1, 0.3, 1] as const;
-
-  const containerVariants: Variants = {
-    hidden: shouldReduceMotion ? { opacity: 1 } : { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.09,
-        delayChildren: shouldReduceMotion ? 0 : 0.04,
-      },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.65,
-        ease: editorialEase,
-      },
-    },
-  };
-
   return (
     <section
       id="studio"
-      className="py-20 sm:py-28 bg-ivory border-t border-ink-subtle select-none overflow-hidden"
+      className="py-20 sm:py-28 below-fold-section bg-ivory border-t border-ink-subtle select-none overflow-hidden"
     >
       <Container size="wide">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left Column: Studio Philosophy Copy */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-            className="lg:col-span-5 space-y-5"
-          >
-            <motion.span
-              variants={itemVariants}
-              className="inline-flex items-center gap-2 text-[11px] font-mono tracking-[0.22em] uppercase text-terracotta-accessible font-semibold"
-            >
+          <div className="lg:col-span-5 space-y-5">
+            <span className="inline-flex items-center gap-2 text-[11px] font-mono tracking-[0.22em] uppercase text-terracotta-accessible font-semibold">
               <span className="w-2 h-2 rounded-full bg-terracotta-accent" aria-hidden="true" />
               <span>Studio Ethos</span>
-            </motion.span>
+            </span>
 
-            <motion.h2
-              variants={itemVariants}
-              className="font-serif text-3xl sm:text-4xl lg:text-5xl text-espresso-ink leading-[1.14] tracking-tight"
-            >
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-espresso-ink leading-[1.14] tracking-tight">
               &ldquo;Software is not decoration.{" "}
               <span className="italic text-terracotta-accent">It&apos;s how things work.&rdquo;</span>
-            </motion.h2>
+            </h2>
 
-            <motion.p
-              variants={itemVariants}
-              className="text-base sm:text-lg text-ink-muted leading-relaxed max-w-xl font-normal"
-            >
+            <p className="text-base sm:text-lg text-ink-muted leading-relaxed max-w-xl font-normal">
               We work directly with founders and business teams to design practical software,
               websites, and commerce systems built to last—without bloated agencies or buzzwords.
-            </motion.p>
+            </p>
 
-            <motion.div variants={itemVariants} className="pt-2">
+            <div className="pt-2">
               <Link
                 href="/about"
                 className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full btn-espresso-outline font-mono text-xs font-semibold tracking-wider uppercase no-underline hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B34A24]"
@@ -104,18 +60,12 @@ export function StudioStatement() {
                 <span>Learn more about Vuqentra</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
-          {/* Right Column: Bespoke Architectural Craft Diagram (No Stock Photo) */}
+          {/* Right Column: Bespoke Architectural Craft Diagram */}
           <div className="lg:col-span-7">
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.7, ease: editorialEase }}
-              className="rounded-3xl bg-sand border border-ink-subtle p-4 sm:p-6 space-y-4 shadow-sm"
-            >
+            <div className="rounded-3xl bg-sand border border-ink-subtle p-4 sm:p-6 space-y-4 shadow-sm">
               {/* Top Studio Architecture Strip */}
               <div className="rounded-2xl bg-espresso-ink text-ivory p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
@@ -168,7 +118,7 @@ export function StudioStatement() {
                 <span>Clean handover &bull; Documented repositories &bull; Full ownership</span>
                 <span className="text-terracotta-accessible font-semibold">Built to maintain</span>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </Container>

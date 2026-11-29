@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
 import { NAV_ITEMS } from "./nav-links";
 import { Container } from "@/components/ui/container";
 
@@ -174,10 +173,9 @@ export function Navbar() {
                     >
                       <span>{item.label}</span>
                       {isActive && (
-                        <motion.span
-                          layoutId="activeNavIndicator"
+                        <span
+                          aria-hidden="true"
                           className="absolute left-0 right-0 -bottom-1 h-[2px] bg-terracotta-accessible rounded-full"
-                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
                         />
                       )}
                     </Link>
@@ -221,75 +219,64 @@ export function Navbar() {
         </Container>
       </header>
 
-      {/* Mobile Animated Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-x-0 top-20 bottom-0 z-40 bg-ivory backdrop-blur-xl border-t border-ink-subtle md:hidden flex flex-col justify-between p-6 overflow-y-auto"
-          >
-            <div className="space-y-6 pt-4">
-              <div className="px-2">
-                <span className="text-[11px] font-mono font-semibold tracking-[0.25em] text-terracotta-accessible uppercase block mb-3">
-                  Navigation
-                </span>
-                <nav className="flex flex-col space-y-1">
-                  {NAV_ITEMS.map((item, index) => (
-                    <motion.div
-                      key={item.label}
-                      initial={{ opacity: 0, x: -16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.05 * index, duration: 0.2 }}
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 top-20 bottom-0 z-40 bg-ivory backdrop-blur-xl border-t border-ink-subtle md:hidden flex flex-col justify-between p-6 overflow-y-auto"
+        >
+          <div className="space-y-6 pt-4">
+            <div className="px-2">
+              <span className="text-[11px] font-mono font-semibold tracking-[0.25em] text-terracotta-accessible uppercase block mb-3">
+                Navigation
+              </span>
+              <nav className="flex flex-col space-y-1">
+                {NAV_ITEMS.map((item) => (
+                  <div key={item.label}>
+                    <Link
+                      href={item.href}
+                      onClick={() => {
+                        handleNavClick(item.label);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`group flex items-center justify-between py-3 px-3 rounded-xl text-lg font-serif tracking-wide transition-colors no-underline ${
+                        activeItem === item.label
+                          ? "text-terracotta-accessible bg-sand font-semibold"
+                          : "text-espresso-ink hover-terracotta hover-bg-sand"
+                      }`}
                     >
-                      <Link
-                        href={item.href}
-                        onClick={() => {
-                          handleNavClick(item.label);
-                          setMobileMenuOpen(false);
-                        }}
-                        className={`group flex items-center justify-between py-3 px-3 rounded-xl text-lg font-serif tracking-wide transition-colors no-underline ${
-                          activeItem === item.label
-                            ? "text-terracotta-accessible bg-sand font-semibold"
-                            : "text-espresso-ink hover-terracotta hover-bg-sand"
-                        }`}
-                      >
-                        <span>{item.label}</span>
-                        <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 text-terracotta-accessible transition-opacity" />
-                      </Link>
-                    </motion.div>
-                  ))}
-                </nav>
-              </div>
-
-              {/* Status Indicator */}
-              <div className="px-3 pt-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sand border border-ink-subtle text-xs font-mono text-espresso-ink">
-                  <span className="w-2 h-2 rounded-full bg-terracotta-accent" />
-                  <span>Accepting New Projects</span>
-                </div>
-              </div>
+                      <span>{item.label}</span>
+                      <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 text-terracotta-accessible transition-opacity" />
+                    </Link>
+                  </div>
+                ))}
+              </nav>
             </div>
 
-            {/* Mobile Footer CTA */}
-            <div className="border-t border-ink-subtle pt-6 pb-4 space-y-4">
-              <Link
-                href="/#contact"
-                className="w-full inline-flex items-center justify-center py-3.5 rounded-full btn-terracotta font-mono text-xs font-semibold tracking-wider uppercase shadow-md no-underline"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Let&apos;s Talk
-              </Link>
-              <div className="text-center text-xs font-mono text-ink-muted tracking-wider uppercase">
-                Digital Product Engineering Studio
+            {/* Status Indicator */}
+            <div className="px-3 pt-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sand border border-ink-subtle text-xs font-mono text-espresso-ink">
+                <span className="w-2 h-2 rounded-full bg-terracotta-accent" />
+                <span>Accepting New Projects</span>
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+
+          {/* Mobile Footer CTA */}
+          <div className="border-t border-ink-subtle pt-6 pb-4 space-y-4">
+            <Link
+              href="/#contact"
+              className="w-full inline-flex items-center justify-center py-3.5 rounded-full btn-terracotta font-mono text-xs font-semibold tracking-wider uppercase shadow-md no-underline"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Let&apos;s Talk
+            </Link>
+            <div className="text-center text-xs font-mono text-ink-muted tracking-wider uppercase">
+              Digital Product Engineering Studio
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

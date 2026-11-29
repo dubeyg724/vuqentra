@@ -11,7 +11,6 @@ import {
   ShoppingBag,
   UtensilsCrossed,
 } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Container } from "@/components/ui/container";
 
 type WorkFilter = "all" | "concept" | "experience";
@@ -235,8 +234,6 @@ function WorkMiniPreview({ variant }: { variant: ShowcaseWorkItem["previewVarian
 
 export function HomeWorkShowcase() {
   const [filter, setFilter] = useState<WorkFilter>("all");
-  const shouldReduceMotion = Boolean(useReducedMotion());
-  const editorialEase = [0.16, 1, 0.3, 1] as const;
 
   const visibleItems = WORK_ITEMS.filter((item) =>
     filter === "all" ? true : item.kind === filter,
@@ -245,17 +242,11 @@ export function HomeWorkShowcase() {
   return (
     <section
       id="work"
-      className="scroll-mt-24 py-20 sm:py-24 lg:py-28 bg-ivory border-t border-ink-subtle select-none"
+      className="scroll-mt-24 below-fold-section py-20 sm:py-24 lg:py-28 bg-ivory border-t border-ink-subtle select-none"
     >
       <Container size="wide">
         {/* Section Header + Honest Distinction */}
-        <motion.div
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, ease: editorialEase }}
-          className="mb-10 sm:mb-12 pb-8 border-b border-ink-subtle flex flex-col lg:flex-row lg:items-end justify-between gap-6"
-        >
+        <div className="mb-10 sm:mb-12 pb-8 border-b border-ink-subtle flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-4">
             <div className="flex items-center gap-2.5">
               <span className="w-2 h-2 rounded-full bg-terracotta-accent" aria-hidden="true" />
@@ -296,9 +287,7 @@ export function HomeWorkShowcase() {
                     }`}
                   >
                     {isSelected && (
-                      <motion.span
-                        layoutId={shouldReduceMotion ? undefined : "workFilterActiveTab"}
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      <span
                         className="absolute inset-0 rounded-full bg-terracotta-accessible"
                         aria-hidden="true"
                       />
@@ -317,24 +306,15 @@ export function HomeWorkShowcase() {
               <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
-        </motion.div>
+        </div>
 
         {/* Filtered Grid */}
-        <motion.div
-          layout={!shouldReduceMotion}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {visibleItems.map((item) => (
-              <motion.article
-                key={item.id}
-                layout={!shouldReduceMotion}
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.3, ease: editorialEase }}
-                className="group hp-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover-border-terracotta hover:shadow-md"
-              >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {visibleItems.map((item) => (
+            <article
+              key={item.id}
+              className="group hp-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover-border-terracotta hover:shadow-md"
+            >
                 <div className="space-y-4">
                   {/* Clear Distinction Badge */}
                   <div className="flex items-center justify-between gap-2">
@@ -411,10 +391,9 @@ export function HomeWorkShowcase() {
                     />
                   </Link>
                 </div>
-              </motion.article>
+              </article>
             ))}
-          </AnimatePresence>
-        </motion.div>
+        </div>
       </Container>
     </section>
   );

@@ -81,8 +81,8 @@ async function buildCSS() {
   --color-white: #FFFFFF;
 
   /* Typography Stacks */
-  --font-playfair: 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
-  --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-playfair: var(--font-playfair-display), 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
+  --font-inter: var(--font-inter-sans), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   /* Elevation & Borders */
   --border-subtle: rgba(34, 30, 27, 0.08);
@@ -392,6 +392,20 @@ body {
   .animate-marquee {
     animation: none !important;
     transform: none !important;
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+  .marquee-duplicate {
+    display: none !important;
+  }
+}
+
+/* Defer layout/paint work for offscreen homepage sections */
+@supports (content-visibility: auto) {
+  .below-fold-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
   }
 }
 `;
