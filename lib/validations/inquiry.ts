@@ -39,25 +39,25 @@ export const inquirySchema = z
     phone: z
       .string()
       .trim()
+      .min(1, { message: "Please enter your phone or WhatsApp number." })
       .max(25, { message: "Phone number is too long." })
-      .optional()
-      .or(z.literal(""))
-      .refine((val) => !val || normalizePhoneNumber(val).isValid, {
+      .refine((val) => normalizePhoneNumber(val).isValid, {
         message: "Please enter a valid phone or WhatsApp number with 7 to 15 digits.",
       })
-      .transform((val) =>
-        val && val.trim().length > 0 ? normalizePhoneNumber(val).normalized : "Not provided"
-      ),
+      .transform((val) => normalizePhoneNumber(val).normalized),
 
     email: z
       .string()
       .trim()
-      .min(1, { message: "Please enter your email address." })
       .max(255, { message: "Email address cannot exceed 255 characters." })
-      .refine((val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+      .optional()
+      .or(z.literal(""))
+      .refine((val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
         message: "Please enter a valid email address.",
       })
-      .transform((val) => sanitizeText(val.toLowerCase())),
+      .transform((val) =>
+        val && val.trim().length > 0 ? sanitizeText(val.toLowerCase()) : null
+      ),
 
     service_type: z.enum(SERVICE_OPTIONS, {
       message: "Please select a valid service from the options.",

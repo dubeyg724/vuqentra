@@ -240,7 +240,7 @@ export function ProjectVisual({ mockupType }: ProjectVisualProps) {
   }
 
   if (mockupType === "studio-saas") {
-    // STRATEGYBUGS - Studio Management Interface Mockup
+    // WORKFRAME - Studio Management Interface Mockup
     return (
       <div className="w-full bg-[#FFFFFF] rounded-xl border border-[#302B27]/12 shadow-[0_15px_35px_-10px_rgba(48,43,39,0.08)] overflow-hidden text-xs text-[#302B27]">
         {/* Top Workspace Header */}

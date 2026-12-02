@@ -1,17 +1,21 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2 } from "lucide-react";
 import { Navbar } from "@/components/navbar/navbar";
 import { Footer } from "@/components/footer/footer";
 import { Container } from "@/components/ui/container";
-import { WORK_PROJECTS } from "@/data/work-data";
+import { WORK_PROJECTS, isPreviewableProduct } from "@/data/work-data";
 import { ProjectMockupDispatcher } from "@/components/work/project-mockup-dispatcher";
 import { ScrollProgressBar } from "@/components/ui/reveal";
 
+const PREVIEWABLE_PROJECTS = WORK_PROJECTS.filter((project) =>
+  isPreviewableProduct(project.slug)
+);
+
 export function generateStaticParams() {
-  return WORK_PROJECTS.map((project) => ({
+  return PREVIEWABLE_PROJECTS.map((project) => ({
     slug: project.slug,
   }));
 }
@@ -22,7 +26,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = WORK_PROJECTS.find((p) => p.slug === slug);
+  const project = isPreviewableProduct(slug)
+    ? PREVIEWABLE_PROJECTS.find((p) => p.slug === slug)
+    : undefined;
 
   if (!project) {
     return { title: "Project Not Found | VUQENTRA" };
@@ -45,14 +51,24 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const currentIndex = WORK_PROJECTS.findIndex((p) => p.slug === slug);
-  const project = WORK_PROJECTS[currentIndex];
+
+  if (slug === "stayora") {
+    permanentRedirect("/work/bookitstays");
+  }
+
+  if (!isPreviewableProduct(slug)) {
+    notFound();
+  }
+
+  const currentIndex = PREVIEWABLE_PROJECTS.findIndex((p) => p.slug === slug);
+  const project = PREVIEWABLE_PROJECTS[currentIndex];
 
   if (!project) {
     notFound();
   }
 
-  const nextProject = WORK_PROJECTS[(currentIndex + 1) % WORK_PROJECTS.length];
+  const nextProject =
+    PREVIEWABLE_PROJECTS[(currentIndex + 1) % PREVIEWABLE_PROJECTS.length];
 
   return (
     <div className="flex flex-col min-h-screen bg-[#FBF8F3] text-[#1A1715]">
@@ -268,7 +284,7 @@ export default async function ProjectDetailPage({
 
               <div className="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-4">
                 <Link
-                  href="/#contact"
+                  href="/contact"
                   className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-[10px] bg-[#C85A32] hover:bg-[#B34A24] text-white text-sm font-semibold transition-colors no-underline"
                 >
                   <span>Discuss a project</span>

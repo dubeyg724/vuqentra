@@ -1,8 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { WORK_PROJECTS } from "@/data/work-data";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/ui/reveal";
@@ -64,10 +62,8 @@ export function SelectedExperience() {
 
                   {/* Copy */}
                   <div className="space-y-2">
-                    <h3 className="font-serif text-xl sm:text-2xl font-normal tracking-tight text-[#1A1715] group-hover:text-[#B34A24] transition-colors">
-                      <Link href={`/work/${item.slug}`} className="no-underline text-inherit">
-                        {item.title}
-                      </Link>
+                    <h3 className="font-serif text-xl sm:text-2xl font-normal tracking-tight text-[#1A1715]">
+                      {item.title}
                     </h3>
                     <p className="text-sm text-[#5C544D] leading-relaxed">
                       {item.description}
@@ -79,13 +75,9 @@ export function SelectedExperience() {
                   <span className="text-[11px] text-[#5C544D]">
                     {item.technologies.slice(0, 2).join(" • ")}
                   </span>
-                  <Link
-                    href={`/work/${item.slug}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B34A24] hover:text-[#1A1715] transition-colors no-underline"
-                  >
-                    <span>View project</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                  </Link>
+                  <span className="text-[11px] font-medium text-[#5C544D]">
+                    Showcase visual
+                  </span>
                 </div>
               </article>
             </StaggerItem>

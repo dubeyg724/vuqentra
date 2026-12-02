@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/container";
 import {
   PORTFOLIO_FILTERS,
   WORK_PROJECTS,
+  isPreviewableProduct,
   type WorkFilterKey,
   type WorkProject,
 } from "@/data/work-data";
@@ -102,6 +103,7 @@ export function WorkGallery() {
               {filteredProjects.map((project, idx) => {
                 const isWide =
                   activeFilter === "all" && project.cardSpan === "large";
+                const canPreview = isPreviewableProduct(project.slug);
 
                 if (isWide) {
                   return (
@@ -134,13 +136,17 @@ export function WorkGallery() {
                             </div>
 
                             <div className="space-y-3">
-                              <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1A1715] group-hover:text-[#B34A24] transition-colors">
-                                <Link
-                                  href={`/work/${project.slug}`}
-                                  className="no-underline text-inherit"
-                                >
-                                  {project.title}
-                                </Link>
+                              <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1A1715]">
+                                {canPreview ? (
+                                  <Link
+                                    href={`/work/${project.slug}`}
+                                    className="no-underline text-inherit hover:text-[#B34A24] transition-colors"
+                                  >
+                                    {project.title}
+                                  </Link>
+                                ) : (
+                                  project.title
+                                )}
                               </h2>
                               <p className="text-sm sm:text-[15px] text-[#5C544D] leading-relaxed">
                                 {project.description}
@@ -158,15 +164,17 @@ export function WorkGallery() {
                               ))}
                             </div>
 
-                            <div className="pt-2">
-                              <Link
-                                href={`/work/${project.slug}`}
-                                className="inline-flex items-center gap-2 text-xs font-semibold text-[#B34A24] hover:text-[#1A1715] transition-colors no-underline"
-                              >
-                                <span>View project</span>
-                                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                              </Link>
-                            </div>
+                            {canPreview && (
+                              <div className="pt-2">
+                                <Link
+                                  href={`/work/${project.slug}`}
+                                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#B34A24] hover:text-[#1A1715] transition-colors no-underline"
+                                >
+                                  <span>View project</span>
+                                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                                </Link>
+                              </div>
+                            )}
                           </div>
 
                           {/* Preview Frame Side */}
@@ -216,13 +224,17 @@ export function WorkGallery() {
 
                         {/* Copy */}
                         <div className="space-y-2">
-                          <h2 className="font-serif text-2xl sm:text-[1.75rem] font-normal tracking-tight text-[#1A1715] group-hover:text-[#B34A24] transition-colors">
-                            <Link
-                              href={`/work/${project.slug}`}
-                              className="no-underline text-inherit"
-                            >
-                              {project.title}
-                            </Link>
+                          <h2 className="font-serif text-2xl sm:text-[1.75rem] font-normal tracking-tight text-[#1A1715]">
+                            {canPreview ? (
+                              <Link
+                                href={`/work/${project.slug}`}
+                                className="no-underline text-inherit hover:text-[#B34A24] transition-colors"
+                              >
+                                {project.title}
+                              </Link>
+                            ) : (
+                              project.title
+                            )}
                           </h2>
                           <p className="text-sm text-[#5C544D] leading-relaxed">
                             {project.description}
@@ -243,13 +255,15 @@ export function WorkGallery() {
                           ))}
                         </div>
 
-                        <Link
-                          href={`/work/${project.slug}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B34A24] hover:text-[#1A1715] transition-colors no-underline"
-                        >
-                          <span>View project</span>
-                          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                        </Link>
+                        {canPreview && (
+                          <Link
+                            href={`/work/${project.slug}`}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B34A24] hover:text-[#1A1715] transition-colors no-underline"
+                          >
+                            <span>View project</span>
+                            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                          </Link>
+                        )}
                       </div>
                     </article>
                   </motion.div>

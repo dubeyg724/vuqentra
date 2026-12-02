@@ -1,5 +1,5 @@
 import React from "react";
-import { Mail, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { VuqentraLogo } from "@/components/ui/vuqentra-logo";
 import { InquiryForm } from "@/components/contact/inquiry-form";
@@ -149,13 +149,6 @@ export function ContactSection() {
                 {/* Bottom Studio Details & Direct Contact */}
                 <div className="relative z-10 pl-3 pt-5 border-t border-[rgba(26,23,21,0.14)] space-y-4">
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                    <a
-                      href="mailto:hello@vuqentra.com"
-                      className="inline-flex items-center gap-2 text-xs font-medium text-[#1A1715] hover:text-[#B34A24] transition-colors no-underline"
-                    >
-                      <Mail className="w-3.5 h-3.5 text-[#C85A32]" strokeWidth={1.8} />
-                      <span>hello@vuqentra.com</span>
-                    </a>
                     <a
                       href="https://wa.me/919179176239"
                       target="_blank"

@@ -338,6 +338,9 @@
   .top-\[74px\] {
     top: 74px;
   }
+  .top-\[82px\] {
+    top: 82px;
+  }
   .-right-0\.5 {
     right: calc(var(--spacing) * -0.5);
   }
@@ -629,6 +632,9 @@
   .mr-0\.5 {
     margin-right: calc(var(--spacing) * 0.5);
   }
+  .mr-1\.5 {
+    margin-right: calc(var(--spacing) * 1.5);
+  }
   .mr-3 {
     margin-right: calc(var(--spacing) * 3);
   }
@@ -821,6 +827,9 @@
   .h-10 {
     height: calc(var(--spacing) * 10);
   }
+  .h-11 {
+    height: calc(var(--spacing) * 11);
+  }
   .h-12 {
     height: calc(var(--spacing) * 12);
   }
@@ -976,6 +985,9 @@
   }
   .min-h-\[100px\] {
     min-height: 100px;
+  }
+  .min-h-\[196px\] {
+    min-height: 196px;
   }
   .min-h-\[205px\] {
     min-height: 205px;
@@ -1208,6 +1220,9 @@
   .max-w-7xl {
     max-width: var(--container-7xl);
   }
+  .max-w-\[68ch\] {
+    max-width: 68ch;
+  }
   .max-w-\[200px\] {
     max-width: 200px;
   }
@@ -1359,6 +1374,9 @@
   }
   .scroll-mt-24 {
     scroll-margin-top: calc(var(--spacing) * 24);
+  }
+  .scroll-mt-28 {
+    scroll-margin-top: calc(var(--spacing) * 28);
   }
   .scrollbar-none {
     scrollbar-width: none;
@@ -1522,6 +1540,11 @@
     margin-block-start: calc(calc(var(--spacing) * 8) * var(--tw-space-y-reverse));
     margin-block-end: calc(calc(var(--spacing) * 8) * calc(1 - var(--tw-space-y-reverse)));
   }
+  :where(.space-y-10 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 10) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 10) * calc(1 - var(--tw-space-y-reverse)));
+  }
   :where(.space-y-12 > :not(:last-child)) {
     --tw-space-y-reverse: 0;
     margin-block-start: calc(calc(var(--spacing) * 12) * var(--tw-space-y-reverse));
@@ -1530,6 +1553,9 @@
   .gap-x-5 {
     column-gap: calc(var(--spacing) * 5);
   }
+  .gap-x-6 {
+    column-gap: calc(var(--spacing) * 6);
+  }
   :where(.-space-x-1\.5 > :not(:last-child)) {
     --tw-space-x-reverse: 0;
     margin-inline-start: calc(calc(var(--spacing) * -1.5) * var(--tw-space-x-reverse));
@@ -1537,6 +1563,9 @@
   }
   .gap-y-2 {
     row-gap: calc(var(--spacing) * 2);
+  }
+  .gap-y-14 {
+    row-gap: calc(var(--spacing) * 14);
   }
   :where(.divide-y > :not(:last-child)) {
     --tw-divide-y-reverse: 0;
@@ -1556,6 +1585,9 @@
   }
   :where(.divide-\[\#302B27\]\/10 > :not(:last-child)) {
     border-color: color-mix(in oklab, #302B27 10%, transparent);
+  }
+  :where(.divide-\[rgba\(26\,23\,21\,0\.08\)\] > :not(:last-child)) {
+    border-color: rgba(26,23,21,0.08);
   }
   .self-end {
     align-self: flex-end;
@@ -1862,6 +1894,9 @@
   .border-\[\#C85A32\] {
     border-color: #C85A32;
   }
+  .border-\[\#C85A32\]\/30 {
+    border-color: color-mix(in oklab, #C85A32 30%, transparent);
+  }
   .border-\[\#C85A32\]\/50 {
     border-color: color-mix(in oklab, #C85A32 50%, transparent);
   }
@@ -1918,6 +1953,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--color-black) 15%, transparent);
     }
+  }
+  .border-transparent {
+    border-color: transparent;
   }
   .border-white {
     border-color: var(--color-white);
@@ -1984,6 +2022,12 @@
   }
   .bg-\[\#1A1715\] {
     background-color: #1A1715;
+  }
+  .bg-\[\#1A1715\]\/10 {
+    background-color: color-mix(in oklab, #1A1715 10%, transparent);
+  }
+  .bg-\[\#1A1715\]\/15 {
+    background-color: color-mix(in oklab, #1A1715 15%, transparent);
   }
   .bg-\[\#1A1715\]\/20 {
     background-color: color-mix(in oklab, #1A1715 20%, transparent);
@@ -2107,6 +2151,9 @@
   }
   .bg-\[\#C85A32\]\/20 {
     background-color: color-mix(in oklab, #C85A32 20%, transparent);
+  }
+  .bg-\[\#C85A32\]\/40 {
+    background-color: color-mix(in oklab, #C85A32 40%, transparent);
   }
   .bg-\[\#C89D7C\] {
     background-color: #C89D7C;
@@ -2252,6 +2299,9 @@
   .bg-\[\#F5EFE6\] {
     background-color: #F5EFE6;
   }
+  .bg-\[\#F5EFE6\]\/70 {
+    background-color: color-mix(in oklab, #F5EFE6 70%, transparent);
+  }
   .bg-\[\#F5F0E8\] {
     background-color: #F5F0E8;
   }
@@ -2272,6 +2322,9 @@
   }
   .bg-\[\#F8F4EC\] {
     background-color: #F8F4EC;
+  }
+  .bg-\[\#F8F4EC\]\/95 {
+    background-color: color-mix(in oklab, #F8F4EC 95%, transparent);
   }
   .bg-\[\#FAF6F0\] {
     background-color: #FAF6F0;
@@ -2323,6 +2376,9 @@
   }
   .bg-\[\#FFFFFF\]\/95 {
     background-color: color-mix(in oklab, #FFFFFF 95%, transparent);
+  }
+  .bg-\[rgba\(26\,23\,21\,0\.1\)\] {
+    background-color: rgba(26,23,21,0.1);
   }
   .bg-\[rgba\(26\,23\,21\,0\.12\)\] {
     background-color: rgba(26,23,21,0.12);
@@ -2384,6 +2440,12 @@
       background-color: color-mix(in oklab, var(--color-white) 70%, transparent);
     }
   }
+  .bg-white\/75 {
+    background-color: color-mix(in srgb, #fff 75%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-white) 75%, transparent);
+    }
+  }
   .bg-white\/80 {
     background-color: color-mix(in srgb, #fff 80%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -2406,6 +2468,12 @@
     background-color: color-mix(in srgb, #fff 95%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-white) 95%, transparent);
+    }
+  }
+  .bg-white\/\[0\.04\] {
+    background-color: color-mix(in srgb, #fff 4%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-white) 4%, transparent);
     }
   }
   .bg-white\/\[0\.05\] {
@@ -2865,6 +2933,9 @@
   .py-24 {
     padding-block: calc(var(--spacing) * 24);
   }
+  .pt-0 {
+    padding-top: 0px;
+  }
   .pt-0\.5 {
     padding-top: calc(var(--spacing) * 0.5);
   }
@@ -3114,6 +3185,10 @@
     --tw-leading: 1.06;
     line-height: 1.06;
   }
+  .leading-\[1\.7\] {
+    --tw-leading: 1.7;
+    line-height: 1.7;
+  }
   .leading-\[1\.08\] {
     --tw-leading: 1.08;
     line-height: 1.08;
@@ -3181,6 +3256,10 @@
   .tracking-\[0\.2em\] {
     --tw-tracking: 0.2em;
     letter-spacing: 0.2em;
+  }
+  .tracking-\[0\.08em\] {
+    --tw-tracking: 0.08em;
+    letter-spacing: 0.08em;
   }
   .tracking-\[0\.14em\] {
     --tw-tracking: 0.14em;
@@ -3416,6 +3495,10 @@
   .italic {
     font-style: italic;
   }
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,);
+  }
   .no-underline {
     text-decoration-line: none;
   }
@@ -3446,6 +3529,9 @@
   }
   .opacity-30 {
     opacity: 30%;
+  }
+  .opacity-45 {
+    opacity: 45%;
   }
   .opacity-50 {
     opacity: 50%;
@@ -3524,6 +3610,14 @@
     --tw-shadow: 0 12px 32px -16px var(--tw-shadow-color, rgba(26,23,21,0.08));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .shadow-\[0_14px_34px_-18px_rgba\(26\,23\,21\,0\.1\)\] {
+    --tw-shadow: 0 14px 34px -18px var(--tw-shadow-color, rgba(26,23,21,0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-\[0_14px_34px_-18px_rgba\(26\,23\,21\,0\.12\)\] {
+    --tw-shadow: 0 14px 34px -18px var(--tw-shadow-color, rgba(26,23,21,0.12));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .shadow-\[0_14px_40px_-18px_rgba\(26\,23\,21\,0\.08\)\] {
     --tw-shadow: 0 14px 40px -18px var(--tw-shadow-color, rgba(26,23,21,0.08));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -3586,6 +3680,10 @@
   }
   .shadow-\[0_20px_50px_-18px_rgba\(26\,23\,21\,0\.18\)\] {
     --tw-shadow: 0 20px 50px -18px var(--tw-shadow-color, rgba(26,23,21,0.18));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-\[0_20px_50px_-20px_rgba\(26\,23\,21\,0\.14\)\] {
+    --tw-shadow: 0 20px 50px -20px var(--tw-shadow-color, rgba(26,23,21,0.14));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-\[0_22px_44px_-14px_rgba\(26\,23\,21\,0\.3\)\] {
@@ -3720,6 +3818,10 @@
   }
   .blur-md {
     --tw-blur: blur(var(--blur-md));
+    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+  }
+  .blur-sm {
+    --tw-blur: blur(var(--blur-sm));
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
   }
   .blur-xl {
@@ -3910,6 +4012,13 @@
   .placeholder\:text-\[\#FBF8F3\]\/40::placeholder {
     color: color-mix(in oklab, #FBF8F3 40%, transparent);
   }
+  .last\:border-b-0:last-child {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 0px;
+  }
+  .last\:pb-0:last-child {
+    padding-bottom: 0px;
+  }
   .focus-within\:border-\[\#C85A32\]:focus-within {
     border-color: #C85A32;
   }
@@ -4004,6 +4113,9 @@
     .hover\:bg-\[\#F8F4EC\]:hover {
       background-color: #F8F4EC;
     }
+    .hover\:bg-\[\#F8F4EC\]\/60:hover {
+      background-color: color-mix(in oklab, #F8F4EC 60%, transparent);
+    }
     .hover\:bg-\[\#FAF7F2\]:hover {
       background-color: #FAF7F2;
     }
@@ -4042,6 +4154,14 @@
     @supports (color: color-mix(in lab, red, red)) {
       .hover\:bg-white\/20:hover {
         background-color: color-mix(in oklab, var(--color-white) 20%, transparent);
+      }
+    }
+    .hover\:bg-white\/60:hover {
+      background-color: color-mix(in srgb, #fff 60%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-white\/60:hover {
+        background-color: color-mix(in oklab, var(--color-white) 60%, transparent);
       }
     }
     .hover\:bg-white\/\[0\.03\]:hover {
@@ -4234,6 +4354,9 @@
     .sm\:left-\[calc\(50\%-30rem\)\] {
       left: calc(50% - 30rem);
     }
+    .sm\:col-span-1 {
+      grid-column: span 1 / span 1;
+    }
     .sm\:col-span-5 {
       grid-column: span 5 / span 5;
     }
@@ -4267,6 +4390,12 @@
     .sm\:mb-8 {
       margin-bottom: calc(var(--spacing) * 8);
     }
+    .sm\:mb-10 {
+      margin-bottom: calc(var(--spacing) * 10);
+    }
+    .sm\:mb-12 {
+      margin-bottom: calc(var(--spacing) * 12);
+    }
     .sm\:mb-14 {
       margin-bottom: calc(var(--spacing) * 14);
     }
@@ -4281,6 +4410,9 @@
     }
     .sm\:flex {
       display: flex;
+    }
+    .sm\:hidden {
+      display: none;
     }
     .sm\:inline {
       display: inline;
@@ -4426,6 +4558,9 @@
     .sm\:grid-cols-5 {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
+    .sm\:grid-cols-11 {
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+    }
     .sm\:grid-cols-12 {
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }
@@ -4455,6 +4590,9 @@
     }
     .sm\:gap-4 {
       gap: calc(var(--spacing) * 4);
+    }
+    .sm\:gap-5 {
+      gap: calc(var(--spacing) * 5);
     }
     .sm\:gap-6 {
       gap: calc(var(--spacing) * 6);
@@ -4571,6 +4709,9 @@
     .sm\:py-4\.5 {
       padding-block: calc(var(--spacing) * 4.5);
     }
+    .sm\:py-5 {
+      padding-block: calc(var(--spacing) * 5);
+    }
     .sm\:py-6 {
       padding-block: calc(var(--spacing) * 6);
     }
@@ -4582,6 +4723,9 @@
     }
     .sm\:py-14 {
       padding-block: calc(var(--spacing) * 14);
+    }
+    .sm\:py-16 {
+      padding-block: calc(var(--spacing) * 16);
     }
     .sm\:py-20 {
       padding-block: calc(var(--spacing) * 20);
@@ -4666,6 +4810,9 @@
     .sm\:text-xs {
       font-size: var(--text-xs);
       line-height: var(--tw-leading, var(--text-xs--line-height));
+    }
+    .sm\:text-\[1\.35rem\] {
+      font-size: 1.35rem;
     }
     .sm\:text-\[1\.65rem\] {
       font-size: 1.65rem;
@@ -4833,6 +4980,12 @@
     }
   }
   @media (width >= 64rem) {
+    .lg\:sticky {
+      position: sticky;
+    }
+    .lg\:top-28 {
+      top: calc(var(--spacing) * 28);
+    }
     .lg\:right-2 {
       right: calc(var(--spacing) * 2);
     }
@@ -4868,6 +5021,9 @@
     }
     .lg\:col-span-8 {
       grid-column: span 8 / span 8;
+    }
+    .lg\:col-span-9 {
+      grid-column: span 9 / span 9;
     }
     .lg\:col-span-12 {
       grid-column: span 12 / span 12;
@@ -4965,6 +5121,9 @@
     .lg\:items-end {
       align-items: flex-end;
     }
+    .lg\:justify-center {
+      justify-content: center;
+    }
     .lg\:justify-end {
       justify-content: flex-end;
     }
@@ -5037,6 +5196,9 @@
     .lg\:py-10 {
       padding-block: calc(var(--spacing) * 10);
     }
+    .lg\:py-20 {
+      padding-block: calc(var(--spacing) * 20);
+    }
     .lg\:py-24 {
       padding-block: calc(var(--spacing) * 24);
     }
@@ -5073,6 +5235,9 @@
     .lg\:pl-6 {
       padding-left: calc(var(--spacing) * 6);
     }
+    .lg\:text-center {
+      text-align: center;
+    }
     .lg\:text-4xl {
       font-size: var(--text-4xl);
       line-height: var(--tw-leading, var(--text-4xl--line-height));
@@ -5102,6 +5267,9 @@
     .lg\:text-\[2\.75rem\] {
       font-size: 2.75rem;
     }
+    .lg\:text-\[2\.85rem\] {
+      font-size: 2.85rem;
+    }
     .lg\:text-\[3\.1rem\] {
       font-size: 3.1rem;
     }
@@ -5113,6 +5281,12 @@
     }
     .lg\:text-\[3\.35rem\] {
       font-size: 3.35rem;
+    }
+    .lg\:text-\[3\.65rem\] {
+      font-size: 3.65rem;
+    }
+    .lg\:text-\[3\.85rem\] {
+      font-size: 3.85rem;
     }
     .lg\:text-\[4\.15rem\] {
       font-size: 4.15rem;
@@ -5270,6 +5444,26 @@
   inherits: false;
 }
 @property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-fraction {
   syntax: "*";
   inherits: false;
 }
@@ -5486,6 +5680,11 @@
       --tw-leading: initial;
       --tw-font-weight: initial;
       --tw-tracking: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;

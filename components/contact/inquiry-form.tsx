@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   Layers,
   Loader2,
   Mail,
+  Phone,
   RotateCcw,
   User,
   Wallet,
@@ -18,23 +20,38 @@ import {
   InquiryApiResponse,
   InquiryFormInput,
   SERVICE_OPTIONS,
+  ServiceType,
 } from "@/types/inquiry";
-
-const INITIAL_FORM: InquiryFormInput = {
-  full_name: "",
-  phone: "",
-  email: "",
-  service_type: "",
-  budget: "",
-  project_details: "",
-  website_url: "", // Honeypot
-};
 
 const INPUT_CLASS =
   "w-full px-3.5 py-2.5 rounded-[10px] bg-[#FBF8F3] border border-[rgba(26,23,21,0.14)] text-[#1A1715] placeholder:text-[#5C544D]/60 text-[13px] transition-colors focus:outline-none focus:bg-white focus:border-[#C85A32] focus:ring-2 focus:ring-[#C85A32]/15 disabled:opacity-60";
 
-export function InquiryForm() {
-  const [formData, setFormData] = useState<InquiryFormInput>(INITIAL_FORM);
+interface InquiryFormProps {
+  initialService?: ServiceType | "";
+  rows?: number;
+}
+
+function buildInitialForm(initialService: ServiceType | "" = ""): InquiryFormInput {
+  return {
+    full_name: "",
+    phone: "",
+    email: "",
+    service_type: initialService,
+    budget: "",
+    project_details: "",
+    website_url: "", // Honeypot
+  };
+}
+
+function isValidPhone(rawPhone: string): boolean {
+  const digitsOnly = rawPhone.replace(/\D/g, "");
+  return digitsOnly.length >= 7 && digitsOnly.length <= 15;
+}
+
+export function InquiryForm({ initialService = "", rows = 3 }: InquiryFormProps) {
+  const [formData, setFormData] = useState<InquiryFormInput>(() =>
+    buildInitialForm(initialService)
+  );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,12 +80,17 @@ export function InquiryForm() {
       errors.full_name = "Please enter your full name (at least 2 characters).";
     }
 
-    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      errors.email = "Please enter a valid email address.";
+    if (!formData.phone.trim() || !isValidPhone(formData.phone)) {
+      errors.phone = "Please enter a valid phone or WhatsApp number (7 to 15 digits).";
+    }
+
+    const trimmedEmail = (formData.email || "").trim();
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errors.email = "Please enter a valid email address or leave this field blank.";
     }
 
     if (!formData.service_type) {
-      errors.service_type = "Please select a project type.";
+      errors.service_type = "Please select the service you need.";
     }
 
     if (!formData.project_details.trim() || formData.project_details.trim().length < 10) {
@@ -106,12 +128,14 @@ export function InquiryForm() {
           }
           setFieldErrors(flatErrors);
         }
-        setGeneralError(data.message || "Failed to submit project inquiry. Please try again.");
+        setGeneralError(
+          data.message || "Failed to submit project inquiry. Please try again."
+        );
         return;
       }
 
       setSuccessResponse(data);
-      setFormData(INITIAL_FORM);
+      setFormData(buildInitialForm(initialService));
       setFieldErrors({});
     } catch {
       setGeneralError(
@@ -124,14 +148,18 @@ export function InquiryForm() {
 
   const handleReset = () => {
     setSuccessResponse(null);
-    setFormData(INITIAL_FORM);
+    setFormData(buildInitialForm(initialService));
     setFieldErrors({});
     setGeneralError(null);
   };
 
   if (successResponse) {
     return (
-      <div className="p-6 sm:p-8 rounded-xl bg-[#F8F4EC] border border-[rgba(26,23,21,0.1)] text-[#1A1715] space-y-4">
+      <div
+        role="status"
+        aria-live="polite"
+        className="p-6 sm:p-8 rounded-xl bg-[#F8F4EC] border border-[rgba(26,23,21,0.1)] text-[#1A1715] space-y-4"
+      >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-[#F5EFE6] border border-[rgba(26,23,21,0.1)] text-[#B34A24] flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5" />
@@ -141,7 +169,10 @@ export function InquiryForm() {
               Inquiry Received
             </div>
             <div className="text-xs text-[#5C544D] mt-0.5">
-              Ref: <span className="font-semibold text-[#1A1715]">{successResponse.referenceId}</span>
+              Ref:{" "}
+              <span className="font-semibold text-[#1A1715]">
+                {successResponse.referenceId}
+              </span>
             </div>
           </div>
         </div>
@@ -150,7 +181,9 @@ export function InquiryForm() {
           Thank you for reaching out to Vuqentra.
         </h3>
 
-        <p className="text-sm text-[#5C544D] leading-relaxed">{successResponse.message}</p>
+        <p className="text-sm text-[#5C544D] leading-relaxed">
+          {successResponse.message}
+        </p>
 
         <button
           type="button"
@@ -167,7 +200,10 @@ export function InquiryForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {generalError && (
-        <div className="p-3.5 rounded-[10px] bg-[#F8F4EC] border border-[#B34A24] text-[#B34A24] flex items-start gap-2.5 text-xs leading-relaxed">
+        <div
+          role="alert"
+          className="p-3.5 rounded-[10px] bg-[#F8F4EC] border border-[#B34A24] text-[#B34A24] flex items-start gap-2.5 text-xs leading-relaxed"
+        >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{generalError}</span>
         </div>
@@ -190,7 +226,7 @@ export function InquiryForm() {
         />
       </div>
 
-      {/* Row 1: Full Name & Email Address */}
+      {/* Row 1: Full Name & Phone / WhatsApp Number */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div className="space-y-1.5">
           <label
@@ -198,16 +234,20 @@ export function InquiryForm() {
             className="flex items-center gap-1.5 text-xs font-semibold text-[#1A1715]"
           >
             <User className="w-3.5 h-3.5 text-[#C85A32]" strokeWidth={1.9} />
-            <span>Full Name</span>
+            <span>
+              Full Name <span className="text-[#B34A24]">*</span>
+            </span>
           </label>
           <input
             id="full_name"
             type="text"
             name="full_name"
+            required
             value={formData.full_name}
             onChange={handleChange}
-            placeholder="Enter your name"
+            placeholder="Your full name"
             disabled={isSubmitting}
+            aria-invalid={Boolean(fieldErrors.full_name)}
             className={`${INPUT_CLASS} ${fieldErrors.full_name ? "border-[#B34A24]" : ""}`}
           />
           {fieldErrors.full_name && (
@@ -217,29 +257,61 @@ export function InquiryForm() {
 
         <div className="space-y-1.5">
           <label
-            htmlFor="email"
+            htmlFor="phone"
             className="flex items-center gap-1.5 text-xs font-semibold text-[#1A1715]"
           >
-            <Mail className="w-3.5 h-3.5 text-[#C85A32]" strokeWidth={1.9} />
-            <span>Email Address</span>
+            <Phone className="w-3.5 h-3.5 text-[#C85A32]" strokeWidth={1.9} />
+            <span>
+              Phone / WhatsApp <span className="text-[#B34A24]">*</span>
+            </span>
           </label>
           <input
-            id="email"
-            type="email"
-            name="email"
-            value={formData.email}
+            id="phone"
+            type="tel"
+            name="phone"
+            required
+            value={formData.phone}
             onChange={handleChange}
-            placeholder="Enter your email"
+            placeholder="+91 98765 43210"
             disabled={isSubmitting}
-            className={`${INPUT_CLASS} ${fieldErrors.email ? "border-[#B34A24]" : ""}`}
+            aria-invalid={Boolean(fieldErrors.phone)}
+            className={`${INPUT_CLASS} ${fieldErrors.phone ? "border-[#B34A24]" : ""}`}
           />
-          {fieldErrors.email && (
-            <p className="text-[11px] text-[#B34A24]">{fieldErrors.email}</p>
+          {fieldErrors.phone && (
+            <p className="text-[11px] text-[#B34A24]">{fieldErrors.phone}</p>
           )}
         </div>
       </div>
 
-      {/* Row 2: Project Type & Budget (Optional) */}
+      {/* Row 2: Optional Email Address */}
+      <div className="space-y-1.5">
+        <label
+          htmlFor="email"
+          className="flex items-center gap-1.5 text-xs font-semibold text-[#1A1715]"
+        >
+          <Mail className="w-3.5 h-3.5 text-[#C85A32]" strokeWidth={1.9} />
+          <span>
+            Email Address{" "}
+            <span className="font-normal text-[#5C544D]">(Optional)</span>
+          </span>
+        </label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          value={formData.email || ""}
+          onChange={handleChange}
+          placeholder="you@company.com"
+          disabled={isSubmitting}
+          aria-invalid={Boolean(fieldErrors.email)}
+          className={`${INPUT_CLASS} ${fieldErrors.email ? "border-[#B34A24]" : ""}`}
+        />
+        {fieldErrors.email && (
+          <p className="text-[11px] text-[#B34A24]">{fieldErrors.email}</p>
+        )}
+      </div>
+
+      {/* Row 3: Service Required & Estimated Budget (Optional) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div className="space-y-1.5">
           <label
@@ -247,15 +319,19 @@ export function InquiryForm() {
             className="flex items-center gap-1.5 text-xs font-semibold text-[#1A1715]"
           >
             <Layers className="w-3.5 h-3.5 text-[#C85A32]" strokeWidth={1.9} />
-            <span>Project Type</span>
+            <span>
+              Service Required <span className="text-[#B34A24]">*</span>
+            </span>
           </label>
           <div className="relative">
             <select
               id="service_type"
               name="service_type"
+              required
               value={formData.service_type}
               onChange={handleChange}
               disabled={isSubmitting}
+              aria-invalid={Boolean(fieldErrors.service_type)}
               className={`${INPUT_CLASS} appearance-none cursor-pointer pr-9 ${
                 !formData.service_type ? "text-[#5C544D]/75" : ""
               } ${fieldErrors.service_type ? "border-[#B34A24]" : ""}`}
@@ -285,7 +361,9 @@ export function InquiryForm() {
             className="flex items-center gap-1.5 text-xs font-semibold text-[#1A1715]"
           >
             <Wallet className="w-3.5 h-3.5 text-[#C85A32]" strokeWidth={1.9} />
-            <span>Budget (Optional)</span>
+            <span>
+              Budget <span className="font-normal text-[#5C544D]">(Optional)</span>
+            </span>
           </label>
           <div className="relative">
             <select
@@ -313,19 +391,21 @@ export function InquiryForm() {
         </div>
       </div>
 
-      {/* Row 3: Tell us about your project */}
+      {/* Row 4: Project Description */}
       <div className="space-y-1.5">
         <label htmlFor="project_details" className="block text-xs font-semibold text-[#1A1715]">
-          Tell us about your project
+          Tell us about your project <span className="text-[#B34A24]">*</span>
         </label>
         <textarea
           id="project_details"
           name="project_details"
-          rows={3}
+          required
+          rows={rows}
           value={formData.project_details}
           onChange={handleChange}
-          placeholder="Describe your idea, requirements, or goals..."
+          placeholder="Describe your idea, requirements, timeline, or goals..."
           disabled={isSubmitting}
+          aria-invalid={Boolean(fieldErrors.project_details)}
           className={`${INPUT_CLASS} resize-y min-h-[100px] ${
             fieldErrors.project_details ? "border-[#B34A24]" : ""
           }`}
@@ -356,7 +436,14 @@ export function InquiryForm() {
         </button>
 
         <p className="text-center text-[11px] text-[#5C544D]">
-          Your details are kept strictly confidential.
+          Your details are kept strictly confidential.{" "}
+          <Link
+            href="/privacy"
+            className="text-[#B34A24] underline underline-offset-2 hover:text-[#1A1715] transition-colors"
+          >
+            View our Privacy Policy
+          </Link>
+          .
         </p>
       </div>
     </form>

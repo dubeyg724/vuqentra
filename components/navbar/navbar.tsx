@@ -7,7 +7,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { NAV_ITEMS } from "./nav-links";
 import { Container } from "@/components/ui/container";
-import { VuqentraLogo } from "@/components/ui/vuqentra-logo";
+import { VuqentraHomeLink } from "@/components/ui/vuqentra-home-link";
 import { EDITORIAL_EASE } from "@/components/ui/reveal";
 
 export function Navbar() {
@@ -24,6 +24,8 @@ export function Navbar() {
       ? "Services"
       : pathname === "/about"
       ? "About"
+      : pathname === "/contact"
+      ? "Contact"
       : pathname === "/"
       ? activeSection
       : null;
@@ -121,14 +123,13 @@ export function Navbar() {
           <div className="grid grid-cols-2 md:grid-cols-12 items-center h-[74px] sm:h-[82px]">
             {/* Left: Brand Mark + Serif Wordmark */}
             <div className="md:col-span-3 flex items-center">
-              <Link
-                href="/"
-                onClick={() => setActiveSection(null)}
-                className="group inline-flex items-center no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B34A24] rounded-md"
-                aria-label="Vuqentra Home"
-              >
-                <VuqentraLogo variant="light" />
-              </Link>
+              <VuqentraHomeLink
+                variant="light"
+                onNavigate={() => {
+                  setActiveSection(null);
+                  setMobileMenuOpen(false);
+                }}
+              />
             </div>
 
             {/* Center: Clean Horizontal Editorial Links */}
@@ -171,7 +172,7 @@ export function Navbar() {
             {/* Right: Primary Terracotta CTA */}
             <div className="hidden md:flex md:col-span-3 items-center justify-end">
               <Link
-                href="/#contact"
+                href="/contact"
                 className="group inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B34A24] text-white font-sans text-[13px] font-semibold shadow-xs transition-all duration-200 no-underline hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B34A24]"
               >
                 <span>Discuss a project</span>
@@ -182,7 +183,7 @@ export function Navbar() {
             {/* Mobile Controls */}
             <div className="md:hidden flex items-center justify-end gap-2.5">
               <Link
-                href="/#contact"
+                href="/contact"
                 className="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl bg-[#C85A32] hover:bg-[#B34A24] text-white font-sans text-xs font-semibold no-underline"
               >
                 <span>Discuss</span>
@@ -249,7 +250,7 @@ export function Navbar() {
 
           <div className="border-t border-[rgba(26,23,21,0.1)] pt-5 pb-3 space-y-3">
             <Link
-              href="/#contact"
+              href="/contact"
               className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#C85A32] hover:bg-[#B34A24] text-white font-sans text-sm font-semibold shadow-sm no-underline"
               onClick={() => setMobileMenuOpen(false)}
             >

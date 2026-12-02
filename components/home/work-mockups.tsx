@@ -96,9 +96,9 @@ export function OperationsDashboardMockup() {
         <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-white border-b border-[#1A1715]/8 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-4 h-4 rounded bg-[#2A5342] text-white text-[8px] font-semibold flex items-center justify-center">
-              SB
+              WF
             </span>
-            <span className="text-[11px] font-semibold text-[#1A1715]">StrategyBugs</span>
+            <span className="text-[11px] font-semibold text-[#1A1715]">WorkFrame</span>
           </div>
           <span className="px-2 py-0.5 rounded-full bg-[#E9EFEA] text-[#2A5342] text-[9px] font-medium">
             Xero Synced

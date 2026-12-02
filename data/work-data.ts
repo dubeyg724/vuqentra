@@ -60,13 +60,24 @@ export interface WorkProject {
   implementationNotes: string[];
 }
 
+export const PREVIEWABLE_PRODUCT_SLUGS = [
+  "bookitstays",
+  "mypos",
+  "crewtaskflow",
+  "squadora",
+] as const;
+
+export function isPreviewableProduct(slug: string): boolean {
+  return (PREVIEWABLE_PRODUCT_SLUGS as readonly string[]).includes(slug);
+}
+
 export const WORK_PROJECTS: WorkProject[] = [
   /* ========================================================================
      MAIN PROJECT ARCHIVE (4 Products Currently In Development)
      ======================================================================== */
   {
-    slug: "stayora",
-    title: "Stayora",
+    slug: "bookitstays",
+    title: "BookItStays",
     category: "Rental Property Management SaaS",
     filterCategory: "SaaS Platforms",
     secondaryFilters: ["Business Applications"],

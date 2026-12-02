@@ -50,10 +50,7 @@ export function HomeWorkShowcase() {
         <div className="space-y-12 lg:space-y-16">
           {/* Featured Full-Width Storefront Concept: Maison Terracotta */}
           <Reveal>
-            <Link
-              href="/work/artisan-ecommerce-store"
-              className="group block no-underline space-y-6"
-            >
+            <article className="group space-y-6">
               <FeaturedStorefrontMockup />
 
               {/* 3-Column Editorial Metadata Strip */}
@@ -65,7 +62,7 @@ export function HomeWorkShowcase() {
                 </div>
 
                 <div className="md:col-span-4 space-y-1">
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal tracking-tight text-[#1A1715] group-hover:text-[#B34A24] transition-colors">
+                  <h3 className="font-serif text-xl sm:text-2xl font-normal tracking-tight text-[#1A1715]">
                     Maison Terracotta &mdash; Editorial Storefront
                   </h3>
                   <p className="text-xs text-[#5C544D]">
@@ -73,61 +70,54 @@ export function HomeWorkShowcase() {
                   </p>
                 </div>
 
-                <div className="md:col-span-4 flex items-center justify-between gap-4">
+                <div className="md:col-span-4">
                   <p className="text-xs sm:text-[13px] leading-relaxed text-[#5C544D]">
                     Artisanal homeware storefront built for fast variant discovery,
                     cart drawer speed, and direct checkout.
                   </p>
-                  <ArrowRight className="w-4 h-4 text-[#B34A24] shrink-0 transition-transform group-hover:translate-x-1" />
                 </div>
               </div>
-            </Link>
+            </article>
           </Reveal>
 
           {/* Paired Case Study Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-            {/* Left Card: StrategyBugs */}
+            {/* Left Card: WorkFrame */}
             <Reveal delay={0.06}>
-              <Link
-                href="/work"
-                className="group block no-underline space-y-5"
-              >
+              <article className="group space-y-5">
                 <OperationsDashboardMockup />
 
                 <div className="space-y-1.5">
                   <span className="block text-[10px] font-sans font-semibold uppercase tracking-[0.2em] text-[#C85A32]">
                     Relevant Team Experience
                   </span>
-                  <h3 className="font-serif text-2xl sm:text-[1.65rem] font-normal tracking-tight text-[#1A1715] group-hover:text-[#B34A24] transition-colors">
-                    StrategyBugs &mdash; Studio Operations SaaS
+                  <h3 className="font-serif text-2xl sm:text-[1.65rem] font-normal tracking-tight text-[#1A1715]">
+                    WorkFrame &mdash; Studio Operations SaaS
                   </h3>
                   <p className="text-xs text-[#5C544D]">
                     Node.js &middot; React &middot; PostgreSQL &middot; Xero Payroll API
                   </p>
                 </div>
-              </Link>
+              </article>
             </Reveal>
 
             {/* Right Card: Solace Wellness */}
             <Reveal delay={0.14}>
-              <Link
-                href="/work/booking-appointment-platform"
-                className="group block no-underline space-y-5"
-              >
+              <article className="group space-y-5">
                 <TravelPlatformMockup />
 
                 <div className="space-y-1.5">
                   <span className="block text-[10px] font-sans font-semibold uppercase tracking-[0.2em] text-[#C85A32]">
                     Illustrative Concept
                   </span>
-                  <h3 className="font-serif text-2xl sm:text-[1.65rem] font-normal tracking-tight text-[#1A1715] group-hover:text-[#B34A24] transition-colors">
+                  <h3 className="font-serif text-2xl sm:text-[1.65rem] font-normal tracking-tight text-[#1A1715]">
                     Solace Wellness &mdash; Booking Platform
                   </h3>
                   <p className="text-xs text-[#5C544D]">
                     Next.js &middot; TypeScript &middot; Practitioner Scheduling &amp; WhatsApp Alerts
                   </p>
                 </div>
-              </Link>
+              </article>
             </Reveal>
           </div>
         </div>

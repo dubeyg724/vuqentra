@@ -58,7 +58,7 @@ function RestrainedStudioVisual() {
                   Active Product Builds
                 </div>
                 <div className="font-serif text-lg text-[#1A1715] mt-0.5">
-                  Stayora &bull; MyPOS &bull; CrewTaskFlow &bull; Squadora
+                  BookItStays &bull; MyPOS &bull; CrewTaskFlow &bull; Squadora
                 </div>
               </div>
             </div>

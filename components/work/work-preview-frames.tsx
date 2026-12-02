@@ -40,9 +40,9 @@ export function StayoraLaptopFrame() {
           <div className="px-3.5 py-2 bg-white border-b border-[#1A1715]/8 flex items-center justify-between text-[11px]">
             <div className="flex items-center gap-2">
               <span className="w-5 h-5 rounded bg-[#C85A32] text-white text-[10px] font-semibold flex items-center justify-center">
-                S
+                B
               </span>
-              <span className="font-semibold text-[#1A1715]">Stayora</span>
+              <span className="font-semibold text-[#1A1715]">BookItStays</span>
             </div>
             <span className="text-[9px] px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#B34A24] font-medium">
               Property Operations

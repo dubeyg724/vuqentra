@@ -1,42 +1,46 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar/navbar";
 import { Footer } from "@/components/footer/footer";
-import { ServicesHero } from "@/components/services/services-hero";
-import { WebsiteShowcase } from "@/components/services/website-showcase";
-import { EcommerceSection } from "@/components/services/ecommerce-section";
-import { CustomSoftwareSection } from "@/components/services/custom-software-section";
-import { UiUxMobileSection } from "@/components/services/ui-ux-mobile-section";
-import { IntegrationsSection } from "@/components/services/integrations-section";
-import { DevelopmentProcess } from "@/components/services/development-process";
-import { ServicesFaq } from "@/components/services/services-faq";
-import { ServicesCta } from "@/components/services/services-cta";
+import { ScrollProgressBar } from "@/components/ui/reveal";
+import { StudioCtaBand } from "@/components/ui/studio-cta-band";
+import { ServicesEditorialHero } from "@/components/services/services-editorial-hero";
+import { ServicesShowcaseList } from "@/components/services/services-showcase-list";
+import { ServicesProcessAndFaq } from "@/components/services/services-process-and-faq";
 
 export const metadata: Metadata = {
-  title: "Services | VUQENTRA — Digital Product Engineering & Web Development",
+  title: "Services | Vuqentra — Custom Software, SaaS, WordPress & Integrations",
   description:
-    "From professional business websites and e-commerce stores to custom software, POS systems and scalable SaaS platforms. Discover our digital product engineering services.",
+    "Clear, practical software and website engineering services: custom software, SaaS platforms, WordPress & WooCommerce, e-commerce websites, and workflow integrations.",
   openGraph: {
-    title: "Services | VUQENTRA — Digital Product Engineering & Web Development",
+    title: "Services | Vuqentra — Digital Product & Software Studio",
     description:
-      "Whether you need a professional business website, an online store or a custom software platform, we bring your ideas to life through thoughtful design and reliable engineering.",
+      "Practical software built around how your business works. Explore deliverables, workflow process, and start a project brief.",
     type: "website",
   },
 };
 
 export default function ServicesPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-[#F5F0E8] text-[#302B27]">
+    <div className="flex flex-col min-h-screen bg-[#FBF8F3] text-[#1A1715]">
+      <ScrollProgressBar />
       <Navbar />
       <main className="flex-1">
-        <ServicesHero />
-        <WebsiteShowcase />
-        <EcommerceSection />
-        <CustomSoftwareSection />
-        <UiUxMobileSection />
-        <IntegrationsSection />
-        <DevelopmentProcess />
-        <ServicesFaq />
-        <ServicesCta />
+        <ServicesEditorialHero />
+        <ServicesShowcaseList />
+        <ServicesProcessAndFaq />
+        <StudioCtaBand
+          eyebrow="Get Started"
+          headline={
+            <>
+              Ready to build software that{" "}
+              <span className="italic text-[#D5A98C]">fits your business?</span>
+            </>
+          }
+          description="Share what you are planning and we will follow up with a clear, practical next step."
+          ctaLabel="Start a project"
+          ctaHref="/contact"
+          tone="dark"
+        />
       </main>
       <Footer />
     </div>

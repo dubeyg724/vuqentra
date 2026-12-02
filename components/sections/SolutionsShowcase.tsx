@@ -81,8 +81,8 @@ export function SolutionsShowcase() {
       title: "Maison Terracotta",
       description:
         "A fast direct-to-consumer storefront with clean product discovery, variant selection, and a single-page checkout flow.",
-      serviceHref: "/work/artisan-ecommerce-store",
-      serviceLinkLabel: "View Ecommerce Concept",
+      serviceHref: "/services#service-ecommerce",
+      serviceLinkLabel: "Explore E-commerce Services",
       modalCategory: SOLUTION_CATEGORIES[1],
       kind: "ecommerce",
     },

@@ -29,9 +29,9 @@ export function StayoraMockup() {
       <div className="px-4 sm:px-5 py-3 bg-white border-b border-[#1A1715]/8 flex items-center gap-4">
         <div className="flex items-center gap-2 shrink-0">
           <span className="w-6 h-6 rounded-md bg-[#2A5342] text-white text-[11px] font-semibold flex items-center justify-center">
-            S
+            B
           </span>
-          <span className="text-xs font-semibold tracking-tight">Stayora</span>
+          <span className="text-xs font-semibold tracking-tight">BookItStays</span>
         </div>
 
         <div className="flex-1 max-w-md flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#FBF8F3] border border-[#1A1715]/10 text-[11px] text-[#5C544D]/70">

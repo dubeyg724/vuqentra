@@ -68,7 +68,7 @@ export function WorkCta() {
                     </div>
 
                     <Link
-                      href="/#contact"
+                      href="/contact"
                       className="group shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[10px] bg-[#C85A32] hover:bg-[#B34A24] text-white text-sm font-semibold shadow-xs transition-all duration-200 no-underline hover:-translate-y-0.5"
                     >
                       <span>Discuss a project</span>

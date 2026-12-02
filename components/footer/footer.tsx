@@ -1,8 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { VuqentraLogo } from "@/components/ui/vuqentra-logo";
+import { VuqentraHomeLink } from "@/components/ui/vuqentra-home-link";
 import { NewsletterBox } from "@/components/footer/newsletter-box";
 import { ScrollToTopButton } from "@/components/footer/scroll-to-top-button";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/ui/reveal";
@@ -12,11 +12,12 @@ const STUDIO_LINKS = [
   { label: "Products", href: "/#products" },
   { label: "Services", href: "/services" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Contact", href: "/contact" },
+  { label: "Privacy Policy", href: "/privacy" },
 ];
 
 const PRODUCT_ITEMS = [
-  { name: "Stayora", category: "Hospitality" },
+  { name: "BookItStays", category: "Hospitality" },
   { name: "CrewTaskFlow", category: "Team Ops" },
   { name: "MyPOS", category: "Retail POS" },
   { name: "Squadora", category: "Coordination" },
@@ -55,7 +56,7 @@ export function Footer() {
               </span>
 
               <Link
-                href="/#contact"
+                href="/contact"
                 className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B34A24] text-white text-xs font-semibold transition-all duration-200 no-underline hover:-translate-y-0.5"
               >
                 <span>Start a project</span>
@@ -72,9 +73,7 @@ export function Footer() {
         >
           {/* Brand & Direct Contact */}
           <StaggerItem className="lg:col-span-4 space-y-5">
-            <Link href="/" className="inline-flex items-center no-underline">
-              <VuqentraLogo variant="dark" />
-            </Link>
+            <VuqentraHomeLink variant="dark" />
 
             <p className="text-sm leading-relaxed text-[#FBF8F3]/65 max-w-sm">
               Independent digital product and software studio designing custom web apps,
@@ -83,20 +82,13 @@ export function Footer() {
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 pt-1 text-xs">
               <a
-                href="mailto:hello@vuqentra.com"
-                className="inline-flex items-center gap-2 text-[#FBF8F3]/80 hover:text-[#D5A98C] transition-colors no-underline"
-              >
-                <Mail className="w-3.5 h-3.5 text-[#C85A32]" />
-                <span>hello@vuqentra.com</span>
-              </a>
-              <a
                 href="https://wa.me/919179176239"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-[#FBF8F3]/80 hover:text-[#D5A98C] transition-colors no-underline"
               >
                 <MessageCircle className="w-3.5 h-3.5 text-[#C85A32]" />
-                <span>WhatsApp</span>
+                <span>Chat on WhatsApp</span>
               </a>
             </div>
           </StaggerItem>

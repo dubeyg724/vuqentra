@@ -44,7 +44,7 @@ export function ProductsByVuqentra() {
 
         {/* 3-Row Editorial Bento Stack */}
         <div className="space-y-7 lg:space-y-8">
-          {/* 01 — Stayora */}
+          {/* 01 — BookItStays */}
           <Reveal>
             <article className="group bg-[#E6DDD0] overflow-hidden lg:min-h-[630px] transition-shadow duration-300 hover:shadow-[0_24px_60px_-20px_rgba(26,23,21,0.14)]">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch lg:min-h-[630px]">
@@ -61,7 +61,7 @@ export function ProductsByVuqentra() {
 
                 <div className="space-y-5">
                   <h3 className="font-serif text-4xl sm:text-5xl lg:text-[3.1rem] font-normal tracking-[-0.02em] text-[#1A1715] leading-none">
-                    Stayora
+                    BookItStays
                   </h3>
                   <p className="text-[15px] sm:text-base leading-relaxed text-[#5C544D] max-w-sm">
                     A calmer way for independent hospitality teams to manage stays,
@@ -69,7 +69,7 @@ export function ProductsByVuqentra() {
                   </p>
                   <div className="pt-2">
                     <Link
-                      href="/#contact"
+                      href="/work/bookitstays"
                       className="inline-flex items-center gap-4 pb-2 border-b border-[#1A1715]/75 text-[13px] font-medium text-[#1A1715] hover:text-[#B34A24] hover:border-[#B34A24] transition-colors no-underline"
                     >
                       <span>Product overview</span>
@@ -113,6 +113,15 @@ export function ProductsByVuqentra() {
                   A practical workspace for assigning work, coordinating teams, and
                   keeping progress visible.
                 </p>
+                <div className="pt-2">
+                  <Link
+                    href="/work/crewtaskflow"
+                    className="inline-flex items-center gap-4 pb-2 border-b border-[#1A1715]/75 text-[13px] font-medium text-[#1A1715] hover:text-[#B34A24] hover:border-[#B34A24] transition-colors no-underline"
+                  >
+                    <span>Product overview</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </div>
               </div>
               </article>
             </Reveal>
@@ -141,6 +150,15 @@ export function ProductsByVuqentra() {
                   A fast, focused point-of-sale experience for the everyday realities of
                   running a business.
                 </p>
+                <div className="pt-2">
+                  <Link
+                    href="/work/mypos"
+                    className="inline-flex items-center gap-4 pb-2 border-b border-[#1A1715]/75 text-[13px] font-medium text-[#1A1715] hover:text-[#B34A24] hover:border-[#B34A24] transition-colors no-underline"
+                  >
+                    <span>Product overview</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </div>
               </div>
               </article>
             </Reveal>
@@ -186,7 +204,7 @@ export function ProductsByVuqentra() {
                   </p>
                   <div className="pt-2">
                     <Link
-                      href="/#contact"
+                      href="/work/squadora"
                       className="inline-flex items-center gap-4 pb-2 border-b border-white/60 text-[13px] font-medium text-[#FBF8F3] hover:text-[#D5A98C] hover:border-[#D5A98C] transition-colors no-underline"
                     >
                       <span>Product overview</span>

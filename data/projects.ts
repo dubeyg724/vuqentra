@@ -14,7 +14,7 @@ export interface Project {
 export const SELECTED_PROJECTS: Project[] = [
   {
     id: "bookitstays",
-    title: "BookitStays",
+    title: "BookItStays",
     category: "Property Management SaaS",
     tagline: "End-to-end rental operations and resident lifecycle platform.",
     description:
@@ -31,8 +31,8 @@ export const SELECTED_PROJECTS: Project[] = [
     featuredColor: "#B96545",
   },
   {
-    id: "strategybugs",
-    title: "StrategyBugs",
+    id: "workframe",
+    title: "WorkFrame",
     category: "Studio Management SaaS",
     tagline: "Operational clarity for creative studios and service firms.",
     description:

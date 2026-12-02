@@ -83,7 +83,7 @@ export function StayoraHeroMockup() {
                 <path d="M11.2 22.5L14 14.2L16.8 22.5H11.2Z" fill="#D5A98C" />
               </svg>
               <span className="font-sans text-[10px] sm:text-[11px] font-semibold text-[#1A1715] tracking-tight">
-                Stayora
+                BookItStays
               </span>
             </div>
 

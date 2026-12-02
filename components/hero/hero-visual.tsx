@@ -30,8 +30,8 @@ export function HeroVisual() {
         className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden"
       >
         <Image
-          src="/images/hero-stayora-studio.jpg"
-          alt="Stayora property management dashboard displayed on a MacBook Pro on a warm travertine shelf beside a ceramic olive vase"
+          src="/images/hero-bookitstays-studio.jpg"
+          alt="BookItStays property management dashboard displayed on a MacBook Pro on a warm travertine shelf beside a ceramic olive vase"
           fill
           priority
           quality={92}
