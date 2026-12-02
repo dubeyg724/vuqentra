@@ -41,8 +41,8 @@ export interface ProjectInquiryRow {
 
 export interface InquiryFormInput {
   full_name: string;
-  phone: string;
-  email?: string;
+  phone?: string;
+  email: string;
   service_type: ServiceType | "";
   budget?: BudgetOption | "";
   project_details: string;

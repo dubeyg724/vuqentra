@@ -1,333 +1,203 @@
-import {
-  ArrowUpRight,
-  Building2,
-  CheckCircle2,
-  ClipboardCheck,
-  ShoppingBag,
-  Trophy,
-} from "lucide-react";
-import Image from "next/image";
+import React from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
-
-interface SecondaryProduct {
-  num: string;
-  name: string;
-  category: string;
-  description: string;
-  highlights: string[];
-  icon: typeof ClipboardCheck;
-  domainLabel: string;
-  image: string;
-  alt: string;
-}
-
-const BOOKITSTAYS_HIGHLIGHTS = [
-  "Property, room & bed allocation",
-  "Resident onboarding & digital leases",
-  "Automated rent ledger & receipts",
-  "Maintenance tickets & staff roles",
-];
-
-const SECONDARY_PRODUCTS: SecondaryProduct[] = [
-  {
-    num: "02",
-    name: "CrewTaskFlow",
-    category: "Workforce & Scheduling",
-    description:
-      "A structured workspace for assigning jobs, managing shift schedules, and keeping field crews and coordinators aligned.",
-    highlights: ["Shift timeline", "Job assignment", "Crew check-ins"],
-    icon: ClipboardCheck,
-    domainLabel: "crewtaskflow.app/employer",
-    image: "/images/products/crewtaskflow.webp",
-    alt: "CrewTaskFlow employer operations dashboard showing active tasks and team overview",
-  },
-  {
-    num: "03",
-    name: "MyPOS",
-    category: "Point of Sale",
-    description:
-      "A fast touch point-of-sale system for retail counters and restaurant service with clean order tickets and catalog sync.",
-    highlights: ["Touch register", "Split tickets", "Catalog sync"],
-    icon: ShoppingBag,
-    domainLabel: "mypos.app/register",
-    image: "/images/products/mypos.webp",
-    alt: "MyPOS retail checkout interface with product catalog, order cart, and payment controls",
-  },
-  {
-    num: "04",
-    name: "Squadora",
-    category: "Sports & Turf Operations",
-    description:
-      "A booking and operations platform for sports clubs and turf venues to coordinate pitches, match slots, players, and memberships.",
-    highlights: ["Pitch calendar", "Match slots", "Club rosters"],
-    icon: Trophy,
-    domainLabel: "squadora.app",
-    image: "/images/products/squadora.webp",
-    alt: "Squadora cricket club and turf management workspace showing match split settlement and UPI dues tracking",
-  },
-];
-
-function BrowserWindowDots() {
-  return (
-    <div className="flex items-center gap-1.5" aria-hidden="true">
-      <span className="w-2 h-2 rounded-full bg-espresso-ink opacity-20" />
-      <span className="w-2 h-2 rounded-full bg-espresso-ink opacity-20" />
-      <span className="w-2 h-2 rounded-full bg-terracotta-accent opacity-75" />
-    </div>
-  );
-}
-
-function BookitStaysShowcasePreview() {
-  return (
-    <div className="group relative rounded-2xl bg-sand border border-ink-subtle p-3.5 sm:p-5 overflow-hidden">
-      {/* Desktop App Screenshot Frame */}
-      <div className="rounded-xl bg-white border border-ink-subtle shadow-md overflow-hidden">
-        <div className="px-3.5 py-2 bg-paper border-b border-ink-subtle flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <BrowserWindowDots />
-            <span className="font-mono text-[10px] text-ink-muted truncate">
-              bookitstays.app/dashboard
-            </span>
-          </div>
-          <span className="px-2.5 py-0.5 rounded-full bg-white border border-ink-subtle font-mono text-[9px] text-espresso-ink shrink-0">
-            Web + Mobile
-          </span>
-        </div>
-
-        <div className="relative w-full aspect-[16/10] bg-white overflow-hidden">
-          <Image
-            src="/images/products/stayora-desktop.webp"
-            alt="BookitStays property management dashboard displaying occupancy trends, monthly collections, and recent resident activity"
-            fill
-            quality={82}
-            decoding="async"
-            sizes="(max-width: 1024px) 100vw, 55vw"
-            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          />
-        </div>
-      </div>
-
-      {/* Overlapping Mobile Responsive Preview Frame */}
-      <div className="hidden sm:block absolute bottom-8 right-5 w-[132px] lg:w-[144px] rounded-[20px] bg-espresso-ink p-1.5 shadow-xl border border-ink-subtle z-10 transition-transform duration-500 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
-        <div className="mx-auto w-9 h-1 rounded-full bg-ivory opacity-25 mb-1.5" />
-        <div className="relative w-full aspect-[9/19] rounded-[14px] overflow-hidden bg-white border border-ink-subtle">
-          <Image
-            src="/images/products/stayora-mobile.webp"
-            alt="BookitStays mobile dashboard layout preview"
-            fill
-            quality={82}
-            decoding="async"
-            sizes="160px"
-            className="object-cover object-top"
-          />
-        </div>
-      </div>
-
-      <div className="mt-3 flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-wider text-ink-muted px-0.5">
-        <span>Illustrative preview &bull; Desktop &amp; mobile build</span>
-        <span>Sample data</span>
-      </div>
-    </div>
-  );
-}
-
-function SecondaryProductPreview({ product }: { product: SecondaryProduct }) {
-  return (
-    <div className="rounded-2xl bg-paper border border-ink-subtle p-3 sm:p-3.5 space-y-2.5">
-      <div className="rounded-xl bg-white border border-ink-subtle overflow-hidden shadow-xs">
-        <div className="px-3 py-2 bg-sand border-b border-ink-subtle flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <BrowserWindowDots />
-            <span className="font-mono text-[10px] text-ink-muted truncate">
-              {product.domainLabel}
-            </span>
-          </div>
-          <span className="font-mono text-[9px] text-terracotta-accessible shrink-0">
-            Preview
-          </span>
-        </div>
-
-        <div className="relative w-full aspect-[16/10] bg-white overflow-hidden">
-          <Image
-            src={product.image}
-            alt={product.alt}
-            fill
-            quality={82}
-            decoding="async"
-            sizes="(max-width: 1024px) 100vw, 33vw"
-            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          />
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-ink-muted px-0.5">
-        <span>Illustrative preview</span>
-        <span>Sample data</span>
-      </div>
-    </div>
-  );
-}
+import { Reveal } from "@/components/ui/reveal";
+import {
+  CrewTaskFlowMockup,
+  MyPosMockup,
+  SquadoraMobileMockup,
+  StayoraMockup,
+} from "@/components/home/product-mockups";
 
 export function ProductsByVuqentra() {
   return (
     <section
       id="products"
-      className="scroll-mt-24 below-fold-section bg-ivory border-t border-ink-subtle py-20 sm:py-24 lg:py-28 select-none"
+      className="scroll-mt-24 below-fold-section bg-[#FBF8F3] py-20 sm:py-28 lg:py-32"
     >
       <Container size="wide">
-        {/* Section Header */}
-        <div className="mb-10 sm:mb-14 pb-8 border-b border-ink-subtle flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl space-y-4">
-            <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-accessible">
-              <span className="w-2 h-2 rounded-full bg-terracotta-accent" aria-hidden="true" />
-              <span>Products in Development</span>
-            </p>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-espresso-ink leading-[1.12]">
-              Coming soon <span className="italic text-terracotta-accent">from Vuqentra</span>
-            </h2>
-            <p className="text-base sm:text-lg leading-relaxed text-ink-muted">
-              Alongside client engineering, we&rsquo;re building dedicated software products
-              for property, workforce, retail, and sports businesses. Each product below is
-              currently in active development.
-            </p>
-          </div>
-
-          <Link
-            href="/#contact"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full btn-terracotta px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider no-underline shadow-sm hover:shadow-md self-start lg:self-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B34A24]"
-          >
-            <span>Ask about early access</span>
-            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
-        </div>
-
-        {/* Featured Product 01: BookitStays */}
-        <article className="hp-card rounded-3xl p-5 sm:p-8 lg:p-10 shadow-sm mb-6 lg:mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-5 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-terracotta-accessible">
-                  <Building2 aria-hidden="true" className="w-3.5 h-3.5" />
-                  <span>01 &bull; Property Management</span>
+        {/* Split Asymmetric Section Header */}
+        <Reveal>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mb-14 sm:mb-16">
+            <div className="lg:col-span-5 pt-1">
+              <div className="inline-flex items-center gap-2.5">
+                <span className="w-2 h-2 rounded-full bg-[#C85A32]" aria-hidden="true" />
+                <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.2em] text-[#5C544D]">
+                  Our Products
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sand border border-ink-subtle px-2.5 py-1 font-mono text-[10px] font-semibold text-espresso-ink">
-                  <span className="w-1.5 h-1.5 rounded-full bg-terracotta-accent" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-4">
+              <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.25rem] font-normal tracking-[-0.02em] text-[#1A1715] leading-[1.08]">
+                Ideas we believe{" "}
+                <span className="italic text-[#C85A32]">should exist.</span>
+              </h2>
+              <p className="text-base sm:text-[17px] leading-relaxed text-[#5C544D] max-w-2xl">
+                Alongside client work, we build our own products to solve real-world business
+                needs. Here are the products currently in development at Vuqentra.
+              </p>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* 3-Row Editorial Bento Stack */}
+        <div className="space-y-7 lg:space-y-8">
+          {/* 01 — Stayora */}
+          <Reveal>
+            <article className="group bg-[#E6DDD0] overflow-hidden lg:min-h-[630px] transition-shadow duration-300 hover:shadow-[0_24px_60px_-20px_rgba(26,23,21,0.14)]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch lg:min-h-[630px]">
+              {/* Left Copy Panel */}
+              <div className="lg:col-span-4 p-8 sm:p-11 lg:p-14 flex flex-col justify-between gap-12">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-sans uppercase tracking-[0.18em] text-[#5C544D]">
+                    01 / Hospitality
+                  </span>
+                  <span className="inline-flex items-center rounded-full border border-[#1A1715]/20 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#5C544D]">
+                    In development
+                  </span>
+                </div>
+
+                <div className="space-y-5">
+                  <h3 className="font-serif text-4xl sm:text-5xl lg:text-[3.1rem] font-normal tracking-[-0.02em] text-[#1A1715] leading-none">
+                    Stayora
+                  </h3>
+                  <p className="text-[15px] sm:text-base leading-relaxed text-[#5C544D] max-w-sm">
+                    A calmer way for independent hospitality teams to manage stays,
+                    reservations, guests, and the everyday details in between.
+                  </p>
+                  <div className="pt-2">
+                    <Link
+                      href="/#contact"
+                      className="inline-flex items-center gap-4 pb-2 border-b border-[#1A1715]/75 text-[13px] font-medium text-[#1A1715] hover:text-[#B34A24] hover:border-[#B34A24] transition-colors no-underline"
+                    >
+                      <span>Product overview</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Flush-Edge Dashboard Mockup */}
+              <div className="lg:col-span-8 pt-6 sm:pt-12 lg:pt-16 pl-5 sm:pl-10 lg:pl-6 pr-0 pb-0 flex items-end">
+                <StayoraMockup />
+              </div>
+            </div>
+            </article>
+          </Reveal>
+
+          {/* 02 & 03 — CrewTaskFlow & MyPOS */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-8">
+            {/* 02 — CrewTaskFlow */}
+            <Reveal delay={0.06}>
+              <article className="group bg-[#DCE2DB] p-8 sm:p-11 lg:p-12 min-h-[520px] md:min-h-[600px] flex flex-col justify-between gap-10 overflow-hidden transition-shadow duration-300 hover:shadow-[0_24px_60px_-20px_rgba(26,23,21,0.14)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-sans uppercase tracking-[0.18em] text-[#5C544D]">
+                  02 / Team Operations
+                </span>
+                <span className="inline-flex items-center rounded-full border border-[#1A1715]/20 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#5C544D]">
                   In development
                 </span>
               </div>
 
-              <div className="space-y-2.5">
-                <h3 className="font-serif text-3xl sm:text-4xl font-normal text-espresso-ink tracking-tight">
-                  BookitStays
+              <div className="py-3 sm:px-2">
+                <CrewTaskFlowMockup />
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="font-serif text-3xl sm:text-[2.45rem] font-normal tracking-[-0.02em] text-[#1A1715] leading-tight">
+                  CrewTaskFlow
                 </h3>
-                <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-                  Rental property management and student accommodation booking, with tools for
-                  residents, bookings, leases, payments, and maintenance.
+                <p className="text-[15px] leading-relaxed text-[#5C544D] max-w-md">
+                  A practical workspace for assigning work, coordinating teams, and
+                  keeping progress visible.
                 </p>
               </div>
+              </article>
+            </Reveal>
 
-              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 pt-1 text-xs sm:text-sm text-espresso-ink">
-                {BOOKITSTAYS_HIGHLIGHTS.map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <CheckCircle2
-                      aria-hidden="true"
-                      className="w-4 h-4 text-terracotta-accessible shrink-0"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="pt-3 border-t border-ink-subtle flex items-center justify-between gap-4">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                  Featured Product Preview
+            {/* 03 — MyPOS */}
+            <Reveal delay={0.14}>
+              <article className="group bg-[#EFE1D5] p-8 sm:p-11 lg:p-12 min-h-[520px] md:min-h-[600px] flex flex-col justify-between gap-10 overflow-hidden transition-shadow duration-300 hover:shadow-[0_24px_60px_-20px_rgba(26,23,21,0.14)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-sans uppercase tracking-[0.18em] text-[#5C544D]">
+                  03 / Retail
                 </span>
-                <Link
-                  href="/#contact"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-terracotta-accessible hover-text-espresso transition-colors no-underline"
-                >
-                  <span>Ask about early access</span>
-                  <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
-                </Link>
+                <span className="inline-flex items-center rounded-full border border-[#1A1715]/20 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#5C544D]">
+                  In development
+                </span>
               </div>
-            </div>
 
-            <div className="lg:col-span-7">
-              <BookitStaysShowcasePreview />
-            </div>
+              <div className="py-3 sm:px-2">
+                <MyPosMockup />
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="font-serif text-3xl sm:text-[2.45rem] font-normal tracking-[-0.02em] text-[#1A1715] leading-tight">
+                  MyPOS
+                </h3>
+                <p className="text-[15px] leading-relaxed text-[#5C544D] max-w-md">
+                  A fast, focused point-of-sale experience for the everyday realities of
+                  running a business.
+                </p>
+              </div>
+              </article>
+            </Reveal>
           </div>
-        </article>
 
-        {/* Secondary Products Row: 02 CrewTaskFlow, 03 MyPOS, 04 Squadora */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {SECONDARY_PRODUCTS.map((product) => {
-            const Icon = product.icon;
-            return (
-              <article
-                key={product.name}
-                className="group hp-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover-border-terracotta hover:shadow-md"
-              >
-                <div className="space-y-4">
-                  {/* Top Category & Honest In-Development Status */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-terracotta-accessible">
-                      <Icon aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
-                      <span>
-                        {product.num} &bull; {product.category}
-                      </span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-sand border border-ink-subtle px-2.5 py-0.5 font-mono text-[9px] font-semibold text-espresso-ink">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-terracotta-accent"
-                        aria-hidden="true"
-                      />
-                      In development
-                    </span>
-                  </div>
+          {/* 04 — Squadora */}
+          <Reveal>
+            <article className="group relative bg-[#23201D] text-[#FBF8F3] overflow-hidden p-8 sm:p-12 lg:p-16 lg:min-h-[630px] flex flex-col justify-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              {/* Left Tilted Phone */}
+              <div className="lg:col-span-5 flex justify-center">
+                <SquadoraMobileMockup />
+              </div>
 
-                  {/* Product Screenshot Preview */}
-                  <SecondaryProductPreview product={product} />
-
-                  {/* Name & Description */}
-                  <div className="space-y-2 pt-1">
-                    <h3 className="font-serif text-2xl font-normal text-espresso-ink tracking-tight">
-                      {product.name}
-                    </h3>
-                    <p className="text-sm text-ink-muted leading-relaxed">
-                      {product.description}
-                    </p>
-                  </div>
+              {/* Right Content Column */}
+              <div className="relative lg:col-span-7 flex flex-col justify-between gap-16 lg:min-h-[480px]">
+                {/* Top Metadata Strip */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-sans uppercase tracking-[0.18em] text-[#FBF8F3]/60">
+                    04 / Coordination
+                  </span>
+                  <span className="inline-flex items-center rounded-full border border-white/25 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#FBF8F3]/75">
+                    In development
+                  </span>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-ink-subtle space-y-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {product.highlights.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-2.5 py-1 rounded-full bg-paper border border-ink-subtle font-mono text-[10px] text-espresso-ink"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                {/* Giant Faint Watermark S */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none hidden sm:block absolute -left-24 top-1/2 -translate-y-1/2 font-serif text-[23rem] leading-none text-white/[0.035] select-none"
+                >
+                  S
+                </span>
 
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                      Preview build
-                    </span>
+                {/* Main Copy */}
+                <div className="relative z-10 space-y-5 max-w-lg">
+                  <h3 className="font-serif text-4xl sm:text-5xl lg:text-[3.1rem] font-normal tracking-[-0.02em] text-[#FBF8F3] leading-none">
+                    Squadora
+                  </h3>
+                  <p className="text-[15px] sm:text-base leading-relaxed text-[#FBF8F3]/70">
+                    A focused mobile platform for bringing squads, schedules, and shared
+                    activity into one clear view.
+                  </p>
+                  <div className="pt-2">
                     <Link
                       href="/#contact"
-                      className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-terracotta-accessible hover-text-espresso transition-colors no-underline"
+                      className="inline-flex items-center gap-4 pb-2 border-b border-white/60 text-[13px] font-medium text-[#FBF8F3] hover:text-[#D5A98C] hover:border-[#D5A98C] transition-colors no-underline"
                     >
-                      <span>Request early info</span>
-                      <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                      <span>Product overview</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </div>
                 </div>
-              </article>
-            );
-          })}
+              </div>
+            </div>
+            </article>
+          </Reveal>
         </div>
       </Container>
     </section>

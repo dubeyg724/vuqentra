@@ -2,77 +2,84 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
+import { VuqentraLogo } from "@/components/ui/vuqentra-logo";
+import { Reveal } from "@/components/ui/reveal";
 
 export function WorkCta() {
   return (
-    <section className="py-20 md:py-28 lg:py-36 bg-[#302B27] text-[#F5F0E8] relative overflow-hidden select-none">
-      {/* Background Sculptural Terracotta Aura */}
-      <div
-        className="pointer-events-none absolute -top-40 right-10 w-[500px] h-[500px] rounded-full bg-[#B96545]/15 blur-3xl -z-10"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-32 left-10 w-[450px] h-[450px] rounded-full bg-[#873F30]/20 blur-3xl -z-10"
-        aria-hidden="true"
-      />
-
+    <section className="py-16 sm:py-24 bg-[#FBF8F3]">
       <Container size="wide">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
-          {/* Label */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#FFFFFF]/10 border border-[#FFFFFF]/15">
-            <span className="w-2 h-2 rounded-full bg-[#B96545]" />
-            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#D5A98C] font-semibold">
-              START YOUR PROJECT
-            </span>
+        <Reveal>
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-0">
+            {/* Compact Linen Project Directory Card (Left) */}
+            <div className="relative z-10 lg:col-span-5">
+              <div className="relative bg-[#F5EFE6] border border-[rgba(26,23,21,0.16)] shadow-[0_18px_40px_-16px_rgba(26,23,21,0.14)] p-7 sm:p-9 space-y-6">
+                {/* Left Hinge Crease */}
+                <div
+                  className="pointer-events-none absolute inset-y-0 left-3.5 w-px bg-[rgba(26,23,21,0.12)]"
+                  aria-hidden="true"
+                />
+
+                {/* Slender Terracotta Bookmark Ribbon */}
+                <div
+                  className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[20px] z-20"
+                  aria-hidden="true"
+                >
+                  <svg width="14" height="22" viewBox="0 0 16 28" fill="none">
+                    <path d="M0 0H16V28L8 21L0 28V0Z" fill="#C85A32" />
+                    <path d="M0 0H16V3H0V0Z" fill="#B34A24" />
+                  </svg>
+                </div>
+
+                <div className="pl-3 flex items-center justify-between">
+                  <VuqentraLogo variant="light" />
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B34A24]">
+                    Project Directory
+                  </span>
+                </div>
+
+                <div className="pl-3 pt-4 border-t border-[rgba(26,23,21,0.12)]">
+                  <p className="font-serif text-xl sm:text-2xl text-[#1A1715] leading-snug">
+                    &ldquo;Tell us about your idea and let&rsquo;s build it{" "}
+                    <span className="italic text-[#C85A32]">together.</span>&rdquo;
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Compact Tablet-Framed CTA Panel (Right) */}
+            <div className="relative z-20 lg:col-span-7 lg:-ml-4">
+              <div className="rounded-[22px] p-[2px] bg-gradient-to-br from-[#CFC8BE] to-[#7D756C] shadow-[0_24px_54px_-16px_rgba(26,23,21,0.24)]">
+                <div className="rounded-[20px] bg-[#1A1715] p-3 sm:p-4">
+                  <div className="rounded-[12px] bg-white p-6 sm:p-8 lg:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div className="space-y-2.5 max-w-md">
+                      <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-[#B34A24] block">
+                        Start Your Project
+                      </span>
+                      <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1A1715] tracking-tight">
+                        Have a project in mind?
+                      </h2>
+                      <p className="text-sm text-[#5C544D] leading-relaxed">
+                        Whether it&rsquo;s a custom software solution, a SaaS product, or
+                        a business website, we&rsquo;d love to hear about your idea.
+                      </p>
+                    </div>
+
+                    <Link
+                      href="/#contact"
+                      className="group shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[10px] bg-[#C85A32] hover:bg-[#B34A24] text-white text-sm font-semibold shadow-xs transition-all duration-200 no-underline hover:-translate-y-0.5"
+                    >
+                      <span>Discuss a project</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-
-          {/* Headline */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-normal text-[#F5F0E8] tracking-tight leading-[1.12]">
-            Have an idea you&apos;d love to see{" "}
-            <span className="italic font-serif text-[#D5A98C]">come to life?</span>
-          </h2>
-
-          {/* Description */}
-          <p className="text-base sm:text-lg text-[#E8DCCB]/80 font-sans leading-relaxed max-w-2xl mx-auto font-normal">
-            Let&apos;s turn your next business idea into something meaningful. From high-converting websites
-            and online stores to scalable SaaS platforms, our engineers are ready to build.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-            <Link
-              href="/#contact"
-              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#B96545] text-[#FFFFFF] text-sm font-semibold transition-all duration-300 hover:bg-[#873F30] hover:shadow-xl hover:shadow-[#B96545]/20 group"
-            >
-              <span>Start Your Project</span>
-              <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-
-            <a
-              href="https://wa.me/919179176239"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-7 py-4 rounded-full bg-[#FFFFFF]/10 border border-[#FFFFFF]/20 text-[#F5F0E8] text-sm font-semibold transition-all duration-300 hover:bg-[#FFFFFF]/20 hover:border-[#FFFFFF]/40"
-            >
-              <MessageCircle className="w-4 h-4 text-[#D5A98C]" />
-              <span>WhatsApp: +91 91791 76239</span>
-            </a>
-          </div>
-
-          {/* Advisory reassurance pill */}
-          <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-[#E8DCCB]/70 font-mono">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#B96545]" />
-              Architecture Blueprint &amp; Scope
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#D5A98C]" />
-              Rapid Development Cycles
-            </span>
-          </div>
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

@@ -83,6 +83,9 @@ async function buildCSS() {
   /* Typography Stacks */
   --font-playfair: var(--font-playfair-display), 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
   --font-inter: var(--font-inter-sans), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-playfair);
+  --font-mono: var(--font-inter);
 
   /* Elevation & Borders */
   --border-subtle: rgba(34, 30, 27, 0.08);
@@ -104,17 +107,23 @@ html {
 body {
   background-color: var(--hp-ivory);
   color: var(--hp-espresso);
+  font-family: var(--font-inter);
   overflow-x: hidden;
   min-height: 100vh;
 }
 
-/* Typography Helpers */
+/* Unified Site Typography (Playfair Display + Inter only) */
 .font-serif {
   font-family: var(--font-playfair);
 }
 
 .font-sans {
   font-family: var(--font-inter);
+}
+
+.font-mono {
+  font-family: var(--font-inter);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Background Color Utilities */

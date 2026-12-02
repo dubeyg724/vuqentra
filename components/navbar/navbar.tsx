@@ -4,21 +4,22 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { NAV_ITEMS } from "./nav-links";
 import { Container } from "@/components/ui/container";
+import { VuqentraLogo } from "@/components/ui/vuqentra-logo";
+import { EDITORIAL_EASE } from "@/components/ui/reveal";
 
 export function Navbar() {
   const pathname = usePathname();
+  const shouldReduceMotion = useReducedMotion();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
 
-  // Derived active item based on current route and scroll section
   const activeItem =
     pathname.startsWith("/work")
       ? "Work"
-      : pathname === "/solutions"
-      ? "Solutions"
       : pathname === "/services"
       ? "Services"
       : pathname === "/about"
@@ -27,11 +28,10 @@ export function Navbar() {
       ? activeSection
       : null;
 
-  // Track scroll position for navbar styling and active section on homepage
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-      if (pathname === "/" && window.scrollY < 300) {
+      setIsScrolled(window.scrollY > 16);
+      if (pathname === "/" && window.scrollY < 260) {
         setActiveSection(null);
       }
     };
@@ -40,24 +40,18 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [pathname]);
 
-  // Section observer for homepage in-page anchor links
   useEffect(() => {
-    if (pathname !== "/") {
-      return;
-    }
+    if (pathname !== "/") return;
 
     const checkHash = () => {
       const hash = window.location.hash.toLowerCase();
       if (hash.includes("products")) {
         setActiveSection("Products");
-      } else if (hash.includes("process")) {
-        setActiveSection("Process");
       } else if (hash.includes("contact")) {
         setActiveSection("Contact");
       }
     };
 
-    // Defer initial hash check outside synchronous effect execution
     const rId = requestAnimationFrame(checkHash);
     window.addEventListener("hashchange", checkHash);
 
@@ -67,23 +61,19 @@ export function Navbar() {
           if (entry.isIntersecting) {
             if (entry.target.id === "products") {
               setActiveSection("Products");
-            } else if (entry.target.id === "process") {
-              setActiveSection("Process");
             } else if (entry.target.id === "contact") {
               setActiveSection("Contact");
             }
           }
         });
       },
-      { rootMargin: "-30% 0px -40% 0px", threshold: 0.1 }
+      { rootMargin: "-30% 0px -45% 0px", threshold: 0.1 }
     );
 
-    const processEl = document.getElementById("process");
     const productsEl = document.getElementById("products");
     const contactEl = document.getElementById("contact");
 
     if (productsEl) observer.observe(productsEl);
-    if (processEl) observer.observe(processEl);
     if (contactEl) observer.observe(contactEl);
 
     return () => {
@@ -94,7 +84,7 @@ export function Navbar() {
   }, [pathname]);
 
   const handleNavClick = (label: string) => {
-    if (label === "Products" || label === "Process" || label === "Contact") {
+    if (label === "Products" || label === "Contact") {
       setActiveSection(label);
     } else {
       setActiveSection(null);
@@ -102,17 +92,12 @@ export function Navbar() {
   };
 
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [mobileMenuOpen]);
 
-  // Handle escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && mobileMenuOpen) {
@@ -126,92 +111,96 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 transition-all duration-300 w-full ${
+        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
           isScrolled
-            ? "hp-nav-header backdrop-blur-md shadow-xs"
-            : "bg-transparent border-b border-transparent"
+            ? "bg-[#FBF8F3]/95 backdrop-blur-md border-b border-[rgba(26,23,21,0.1)] shadow-[0_4px_20px_-6px_rgba(26,23,21,0.06)]"
+            : "bg-[#FBF8F3]/90 backdrop-blur-xs border-b border-[rgba(26,23,21,0.06)]"
         }`}
       >
         <Container size="wide">
-          <div className="flex items-center justify-between h-20 sm:h-24">
-            {/* Left: Wordmark in Editorial Serif */}
-            <div className="flex items-center">
+          <div className="grid grid-cols-2 md:grid-cols-12 items-center h-[74px] sm:h-[82px]">
+            {/* Left: Brand Mark + Serif Wordmark */}
+            <div className="md:col-span-3 flex items-center">
               <Link
                 href="/"
                 onClick={() => setActiveSection(null)}
-                className="group flex items-baseline gap-1.5 no-underline text-espresso-ink focus-visible:outline-none"
+                className="group inline-flex items-center no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B34A24] rounded-md"
                 aria-label="Vuqentra Home"
               >
-                <span className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-espresso-ink transition-colors group-hover-terracotta">
-                  Vuqentra
-                </span>
-                <span
-                  className="w-1.5 h-1.5 rounded-full bg-terracotta-accent opacity-90 group-hover:opacity-100 transition-opacity"
-                  aria-hidden="true"
-                />
+                <VuqentraLogo variant="light" />
               </Link>
             </div>
 
-            {/* Right: Menubar & Accessible Terracotta CTA Pill */}
-            <div className="hidden md:flex items-center gap-7 lg:gap-10">
-              <nav
-                className="flex items-center gap-6 lg:gap-8"
-                aria-label="Main Navigation"
-              >
-                {NAV_ITEMS.map((item) => {
-                  const isActive = activeItem === item.label;
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => handleNavClick(item.label)}
-                      className={`relative text-xs font-mono tracking-[0.16em] uppercase transition-colors duration-200 no-underline py-1.5 ${
-                        isActive
-                          ? "text-terracotta-accessible font-semibold"
-                          : "text-espresso-ink opacity-80 hover:opacity-100 hover-terracotta"
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      {isActive && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-0 right-0 -bottom-1 h-[2px] bg-terracotta-accessible rounded-full"
-                        />
-                      )}
-                    </Link>
-                  );
-                })}
-              </nav>
+            {/* Center: Clean Horizontal Editorial Links */}
+            <nav
+              className="hidden md:flex md:col-span-6 items-center justify-center gap-7 lg:gap-9"
+              aria-label="Main Navigation"
+            >
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeItem === item.label;
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => handleNavClick(item.label)}
+                    className={`relative text-[14px] font-sans font-medium transition-colors duration-200 no-underline py-1.5 ${
+                      isActive
+                        ? "text-[#B34A24]"
+                        : "text-[#1A1715]/80 hover:text-[#B34A24]"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="navbar-active-underline"
+                        aria-hidden="true"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 32,
+                          duration: shouldReduceMotion ? 0 : undefined,
+                        }}
+                        className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-[#C85A32] rounded-full"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
 
+            {/* Right: Primary Terracotta CTA */}
+            <div className="hidden md:flex md:col-span-3 items-center justify-end">
               <Link
                 href="/#contact"
-                className="inline-flex items-center justify-center px-5 sm:px-6 py-2.5 rounded-full btn-terracotta font-mono text-xs font-semibold tracking-wider uppercase shadow-sm hover:shadow-md no-underline shrink-0"
+                className="group inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B34A24] text-white font-sans text-[13px] font-semibold shadow-xs transition-all duration-200 no-underline hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B34A24]"
               >
-                Let&apos;s Talk
+                <span>Discuss a project</span>
+                <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </div>
 
             {/* Mobile Controls */}
-            <div className="md:hidden flex items-center gap-2.5">
+            <div className="md:hidden flex items-center justify-end gap-2.5">
               <Link
                 href="/#contact"
-                className="inline-flex items-center justify-center px-4 py-2 rounded-full btn-terracotta font-mono text-xs font-semibold tracking-wider uppercase no-underline"
+                className="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl bg-[#C85A32] hover:bg-[#B34A24] text-white font-sans text-xs font-semibold no-underline"
               >
-                Let&apos;s Talk
+                <span>Discuss</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
 
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="inline-flex items-center justify-center p-2 rounded-full text-espresso-ink hover-terracotta bg-paper transition-colors border border-ink-subtle"
+                className="inline-flex items-center justify-center p-2 rounded-xl text-[#1A1715] bg-[#F8F4EC] border border-[rgba(26,23,21,0.1)] hover:border-[#C85A32] transition-colors cursor-pointer"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-menu"
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               >
                 {mobileMenuOpen ? (
-                  <X className="w-5 h-5 text-terracotta-accessible" />
+                  <X className="w-5 h-5 text-[#B34A24]" />
                 ) : (
-                  <Menu className="w-5 h-5 text-espresso-ink" />
+                  <Menu className="w-5 h-5 text-[#1A1715]" />
                 )}
               </button>
             </div>
@@ -220,63 +209,60 @@ export function Navbar() {
       </header>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div
-          id="mobile-menu"
-          className="fixed inset-x-0 top-20 bottom-0 z-40 bg-ivory backdrop-blur-xl border-t border-ink-subtle md:hidden flex flex-col justify-between p-6 overflow-y-auto"
-        >
-          <div className="space-y-6 pt-4">
-            <div className="px-2">
-              <span className="text-[11px] font-mono font-semibold tracking-[0.25em] text-terracotta-accessible uppercase block mb-3">
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -12 }}
+            transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
+            className="fixed inset-x-0 top-[74px] bottom-0 z-40 bg-[#FBF8F3] border-t border-[rgba(26,23,21,0.1)] md:hidden flex flex-col justify-between p-6 overflow-y-auto"
+          >
+          <div className="space-y-6 pt-3">
+            <div>
+              <span className="text-[11px] font-semibold tracking-[0.18em] text-[#B34A24] uppercase block mb-3 px-2">
                 Navigation
               </span>
               <nav className="flex flex-col space-y-1">
                 {NAV_ITEMS.map((item) => (
-                  <div key={item.label}>
-                    <Link
-                      href={item.href}
-                      onClick={() => {
-                        handleNavClick(item.label);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`group flex items-center justify-between py-3 px-3 rounded-xl text-lg font-serif tracking-wide transition-colors no-underline ${
-                        activeItem === item.label
-                          ? "text-terracotta-accessible bg-sand font-semibold"
-                          : "text-espresso-ink hover-terracotta hover-bg-sand"
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 text-terracotta-accessible transition-opacity" />
-                    </Link>
-                  </div>
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => {
+                      handleNavClick(item.label);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`group flex items-center justify-between py-3 px-3 rounded-xl text-xl font-serif transition-colors no-underline ${
+                      activeItem === item.label
+                        ? "text-[#B34A24] bg-[#F5EFE6] font-medium"
+                        : "text-[#1A1715] hover:text-[#B34A24] hover:bg-[#F5EFE6]/70"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 text-[#B34A24]" />
+                  </Link>
                 ))}
               </nav>
             </div>
-
-            {/* Status Indicator */}
-            <div className="px-3 pt-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sand border border-ink-subtle text-xs font-mono text-espresso-ink">
-                <span className="w-2 h-2 rounded-full bg-terracotta-accent" />
-                <span>Accepting New Projects</span>
-              </div>
-            </div>
           </div>
 
-          {/* Mobile Footer CTA */}
-          <div className="border-t border-ink-subtle pt-6 pb-4 space-y-4">
+          <div className="border-t border-[rgba(26,23,21,0.1)] pt-5 pb-3 space-y-3">
             <Link
               href="/#contact"
-              className="w-full inline-flex items-center justify-center py-3.5 rounded-full btn-terracotta font-mono text-xs font-semibold tracking-wider uppercase shadow-md no-underline"
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#C85A32] hover:bg-[#B34A24] text-white font-sans text-sm font-semibold shadow-sm no-underline"
               onClick={() => setMobileMenuOpen(false)}
             >
-              Let&apos;s Talk
+              <span>Discuss a project</span>
+              <ArrowUpRight className="w-4 h-4" />
             </Link>
-            <div className="text-center text-xs font-mono text-ink-muted tracking-wider uppercase">
-              Digital Product Engineering Studio
+            <div className="text-center text-xs text-[#5C544D]">
+              Digital Product &amp; Software Studio
             </div>
           </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

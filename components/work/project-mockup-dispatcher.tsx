@@ -16,6 +16,15 @@ import {
   UtensilsCrossed,
   Zap,
 } from "lucide-react";
+import {
+  BusinessDirectoryFrame,
+  CrewTaskFlowBoardFrame,
+  MyPosTabletFrame,
+  RestaurantPosCounterFrame,
+  SquadoraAnalyticsFrame,
+  StayoraLaptopFrame,
+  WeddingVenueFrame,
+} from "@/components/work/work-preview-frames";
 
 /**
  * 01 — Restaurant & Hospitality Website Visual
@@ -637,6 +646,20 @@ export function ProjectMockupDispatcher({
   mockupKey: string;
 }) {
   switch (mockupKey) {
+    case "stayora-laptop":
+      return <StayoraLaptopFrame />;
+    case "mypos-tablet":
+      return <MyPosTabletFrame />;
+    case "crewtaskflow-board":
+      return <CrewTaskFlowBoardFrame />;
+    case "squadora-analytics":
+      return <SquadoraAnalyticsFrame />;
+    case "restaurant-pos-counter":
+      return <RestaurantPosCounterFrame />;
+    case "business-directory":
+      return <BusinessDirectoryFrame />;
+    case "wedding-venue":
+      return <WeddingVenueFrame />;
     case "restaurant-website":
       return <RestaurantWebsiteVisual />;
     case "ecommerce-store":

@@ -2,12 +2,13 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Check, CheckCircle2, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2 } from "lucide-react";
 import { Navbar } from "@/components/navbar/navbar";
 import { Footer } from "@/components/footer/footer";
 import { Container } from "@/components/ui/container";
 import { WORK_PROJECTS } from "@/data/work-data";
 import { ProjectMockupDispatcher } from "@/components/work/project-mockup-dispatcher";
+import { ScrollProgressBar } from "@/components/ui/reveal";
 
 export function generateStaticParams() {
   return WORK_PROJECTS.map((project) => ({
@@ -24,16 +25,14 @@ export async function generateMetadata({
   const project = WORK_PROJECTS.find((p) => p.slug === slug);
 
   if (!project) {
-    return {
-      title: "Project Not Found | VUQENTRA",
-    };
+    return { title: "Project Not Found | VUQENTRA" };
   }
 
   return {
-    title: `${project.title} — ${project.category} | VUQENTRA Portfolio`,
+    title: `${project.title} — ${project.category} | VUQENTRA Work`,
     description: project.description,
     openGraph: {
-      title: `${project.title} | VUQENTRA Portfolio Concept`,
+      title: `${project.title} | VUQENTRA Portfolio`,
       description: project.tagline,
       type: "article",
     },
@@ -46,71 +45,71 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = WORK_PROJECTS.find((p) => p.slug === slug);
+  const currentIndex = WORK_PROJECTS.findIndex((p) => p.slug === slug);
+  const project = WORK_PROJECTS[currentIndex];
 
   if (!project) {
     notFound();
   }
 
+  const nextProject = WORK_PROJECTS[(currentIndex + 1) % WORK_PROJECTS.length];
+
   return (
-    <div className="flex flex-col min-h-screen bg-[#F5F0E8] text-[#302B27]">
+    <div className="flex flex-col min-h-screen bg-[#FBF8F3] text-[#1A1715]">
+      <ScrollProgressBar />
       <Navbar />
 
       <main className="flex-1">
-        {/* Top Breadcrumb & Concept Authenticity Banner */}
-        <section className="pt-8 pb-6 bg-[#FAF7F2] border-b border-[#302B27]/8">
+        {/* Top Breadcrumb Bar */}
+        <section className="py-5 bg-[#F8F4EC] border-b border-[rgba(26,23,21,0.08)]">
           <Container size="wide">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <Link
                 href="/work"
-                className="inline-flex items-center gap-2 text-xs font-mono font-medium text-[#71645A] hover:text-[#B96545] transition-colors"
+                className="inline-flex items-center gap-2 text-xs font-medium text-[#5C544D] hover:text-[#B34A24] transition-colors no-underline"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to All Projects</span>
+                <span>Back to all projects</span>
               </Link>
 
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8DCCB] text-[#873F30] font-mono text-[10px] font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B96545]" />
-                <span>Illustrative Concept &amp; Prototype • Engineered by Vuqentra</span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5EFE6] border border-[rgba(26,23,21,0.1)] px-3 py-1 text-[11px] font-medium text-[#B34A24]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C85A32]" aria-hidden="true" />
+                {project.statusLabel}
+              </span>
             </div>
           </Container>
         </section>
 
-        {/* Project Header Section */}
-        <section className="pt-12 pb-16 md:pt-16 md:pb-24 bg-[#F5F0E8]">
+        {/* Project Overview Hero */}
+        <section className="pt-12 pb-14 sm:pt-16 sm:pb-20 bg-[#FBF8F3]">
           <Container size="wide">
-            <div className="space-y-8">
-              {/* Meta strip */}
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs uppercase tracking-wider text-[#B96545] font-semibold bg-[#B96545]/10 px-3 py-1 rounded-full">
-                  {project.badge}
-                </span>
-                <span className="font-mono text-xs text-[#71645A]">
+            <div className="max-w-4xl space-y-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-[#B34A24]">
                   {project.category}
                 </span>
+                <span className="text-[#5C544D]/40">&bull;</span>
+                <span className="text-xs text-[#5C544D]">{project.attribution}</span>
               </div>
 
-              {/* Title & Tagline */}
-              <div className="max-w-4xl space-y-4">
-                <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-normal text-[#302B27] tracking-tight leading-[1.08]">
-                  {project.title}
-                </h1>
-                <p className="text-lg sm:text-xl font-sans text-[#873F30] font-medium leading-relaxed">
-                  {project.tagline}
-                </p>
-                <p className="text-sm sm:text-base text-[#71645A] font-sans leading-relaxed max-w-3xl">
-                  {project.description}
-                </p>
-              </div>
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.025em] text-[#1A1715] leading-[1.08]">
+                {project.title}
+              </h1>
 
-              {/* Tech Stack Pills */}
+              <p className="text-lg sm:text-xl text-[#B34A24] font-normal leading-relaxed max-w-3xl">
+                {project.tagline}
+              </p>
+
+              <p className="text-sm sm:text-base text-[#5C544D] leading-relaxed max-w-2xl">
+                {project.description}
+              </p>
+
+              {/* Technology / Capability Tags */}
               <div className="pt-2 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono text-[#71645A] mr-2">Technologies:</span>
                 {project.technologies.map((tech) => (
                   <span
                     key={tech}
-                    className="font-mono text-xs px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#302B27]/10 text-[#302B27]"
+                    className="px-3 py-1 rounded-full bg-[#F8F4EC] border border-[rgba(26,23,21,0.1)] text-xs text-[#1A1715]"
                   >
                     {tech}
                   </span>
@@ -120,138 +119,116 @@ export default async function ProjectDetailPage({
           </Container>
         </section>
 
-        {/* Visual Showcase Stage */}
-        <section className="py-8 bg-[#FAF7F2] border-y border-[#302B27]/8">
+        {/* Interface Preview Stage */}
+        <section className="py-10 sm:py-12 bg-[#F5EFE6] border-y border-[rgba(26,23,21,0.08)]">
           <Container size="wide">
-            <div className="rounded-3xl bg-[#E8DCCB]/40 p-4 sm:p-6 md:p-8 border border-[#302B27]/10 shadow-[0_20px_50px_-15px_rgba(48,43,39,0.08)]">
-              <div className="h-[380px] sm:h-[480px] md:h-[540px]">
+            <div className="rounded-[20px] bg-white border border-[rgba(26,23,21,0.1)] p-4 sm:p-6 shadow-[0_20px_50px_-18px_rgba(26,23,21,0.12)]">
+              <div className="h-[340px] sm:h-[440px] lg:h-[500px] overflow-hidden rounded-xl border border-[rgba(26,23,21,0.08)]">
                 <ProjectMockupDispatcher mockupKey={project.mockupKey} />
               </div>
             </div>
           </Container>
         </section>
 
-        {/* Detailed Case Study Breakdown */}
-        <section className="py-16 md:py-24 bg-[#F5F0E8]">
+        {/* Case Study Breakdown: Problem, Solution, Features & Implementation */}
+        <section className="py-16 sm:py-24 bg-[#FBF8F3]">
           <Container size="wide">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-              {/* Left Column: Challenge & Solution (7 cols) */}
-              <div className="lg:col-span-7 space-y-10">
-                {/* Context & Opportunity */}
+              {/* Left Column (7 cols): Problem, Solution, Key Features */}
+              <div className="lg:col-span-7 space-y-12">
                 <div className="space-y-4">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#B96545] font-semibold block">
-                    01 / THE CONTEXT
+                  <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.2em] text-[#B34A24] block">
+                    01 / Business Problem
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-serif text-[#302B27] font-semibold">
-                    Domain Background &amp; Opportunity
-                  </h3>
-                  <p className="text-sm sm:text-base text-[#71645A] leading-relaxed">
+                  <h2 className="font-serif text-2xl sm:text-3xl text-[#1A1715] font-normal">
+                    Context &amp; Operational Friction
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#5C544D] leading-relaxed">
                     {project.clientContext}
                   </p>
+                  <div className="p-5 sm:p-6 rounded-2xl bg-[#F8F4EC] border border-[rgba(26,23,21,0.1)]">
+                    <p className="text-xs sm:text-sm text-[#1A1715] leading-relaxed">
+                      {project.challenge}
+                    </p>
+                  </div>
                 </div>
 
-                {/* Challenge Callout */}
-                <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#302B27]/10 space-y-3">
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#873F30] font-bold block">
-                    Operational &amp; Business Friction
-                  </span>
-                  <p className="text-xs sm:text-sm text-[#71645A] leading-relaxed">
-                    {project.challenge}
-                  </p>
-                </div>
-
-                {/* Proposed Solution */}
                 <div className="space-y-4">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#B96545] font-semibold block">
-                    02 / THE ARCHITECTURE
+                  <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.2em] text-[#B34A24] block">
+                    02 / Solution
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-serif text-[#302B27] font-semibold">
-                    Engineered Solution &amp; Execution
-                  </h3>
-                  <p className="text-sm sm:text-base text-[#71645A] leading-relaxed">
+                  <h2 className="font-serif text-2xl sm:text-3xl text-[#1A1715] font-normal">
+                    Product Approach &amp; Architecture
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#5C544D] leading-relaxed">
                     {project.solution}
                   </p>
                 </div>
 
-                {/* Key Features Checklist */}
-                <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#302B27]/10 space-y-4">
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#302B27] font-bold block">
-                    Engineered Features
+                <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[rgba(26,23,21,0.1)] space-y-4">
+                  <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.2em] text-[#1A1715] block">
+                    Key Features
                   </span>
-                  <div className="grid grid-cols-1 gap-3">
-                    {project.keyFeatures.map((feat, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#302B27]">
-                        <CheckCircle2 className="w-4 h-4 text-[#B96545] shrink-0 mt-0.5" />
-                        <span className="leading-snug">{feat}</span>
-                      </div>
+                  <ul className="space-y-3">
+                    {project.keyFeatures.map((feat) => (
+                      <li
+                        key={feat}
+                        className="flex items-start gap-2.5 text-sm text-[#1A1715]"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#C85A32] shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               </div>
 
-              {/* Right Column: Design Direction & Scope (5 cols) */}
-              <div className="lg:col-span-5 space-y-8">
-                {/* Design Direction Card */}
-                <div className="p-6 sm:p-8 rounded-3xl bg-[#FAF7F2] border border-[#302B27]/10 space-y-6">
+              {/* Right Column (5 cols): Visual Direction, Deliverables & Implementation Notes */}
+              <div className="lg:col-span-5 space-y-6">
+                <div className="p-6 sm:p-8 rounded-2xl bg-[#F5EFE6] border border-[rgba(26,23,21,0.1)] space-y-5">
                   <div>
-                    <span className="font-mono text-xs uppercase tracking-widest text-[#B96545] font-semibold block">
-                      DESIGN SYSTEM
+                    <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-[#B34A24] block">
+                      Design Direction
                     </span>
-                    <h4 className="text-xl font-serif text-[#302B27] font-semibold mt-1">
-                      Visual Direction
-                    </h4>
+                    <h3 className="font-serif text-xl text-[#1A1715] mt-1">
+                      {project.designDirection.theme}
+                    </h3>
                   </div>
 
-                  <div className="space-y-3 text-xs sm:text-sm">
-                    <div>
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#71645A] block">
-                        Aesthetic Palette
-                      </span>
-                      <p className="font-medium text-[#302B27] mt-0.5">
-                        {project.designDirection.theme}
-                      </p>
-                      {/* Swatches */}
-                      <div className="flex items-center gap-2 mt-2">
-                        {project.designDirection.colors.map((c, i) => (
-                          <div
-                            key={i}
-                            className="w-6 h-6 rounded-full border border-[#302B27]/15 shadow-xs"
-                            style={{ backgroundColor: c }}
-                            title={c}
-                          />
-                        ))}
-                      </div>
-                    </div>
+                  <div className="flex items-center gap-2">
+                    {project.designDirection.colors.map((color) => (
+                      <span
+                        key={color}
+                        className="w-6 h-6 rounded-full border border-[rgba(26,23,21,0.16)]"
+                        style={{ backgroundColor: color }}
+                        title={color}
+                      />
+                    ))}
+                  </div>
 
-                    <div className="pt-2 border-t border-[#302B27]/8">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#71645A] block">
-                        Typography
-                      </span>
-                      <p className="font-medium text-[#302B27] mt-0.5">
-                        {project.designDirection.typography}
-                      </p>
+                  <div className="pt-3 border-t border-[rgba(26,23,21,0.1)] space-y-1 text-xs">
+                    <div className="uppercase tracking-wider text-[#5C544D]">Typography</div>
+                    <div className="font-medium text-[#1A1715]">
+                      {project.designDirection.typography}
                     </div>
+                  </div>
 
-                    <div className="pt-2 border-t border-[#302B27]/8">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#71645A] block">
-                        Layout Philosophy
-                      </span>
-                      <p className="text-[#71645A] mt-0.5 leading-relaxed">
-                        {project.designDirection.layoutPhilosophy}
-                      </p>
-                    </div>
+                  <div className="pt-3 border-t border-[rgba(26,23,21,0.1)] space-y-1 text-xs">
+                    <div className="uppercase tracking-wider text-[#5C544D]">Layout</div>
+                    <p className="text-[#5C544D] leading-relaxed">
+                      {project.designDirection.layoutPhilosophy}
+                    </p>
                   </div>
                 </div>
 
-                {/* Engineering Deliverables */}
-                <div className="p-6 sm:p-8 rounded-3xl bg-[#FFFFFF] border border-[#302B27]/10 space-y-4">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#71645A] font-semibold block">
-                    DELIVERABLES
+                <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[rgba(26,23,21,0.1)] space-y-4">
+                  <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-[#5C544D] block">
+                    Scope &amp; Deliverables
                   </span>
-                  <div className="space-y-2">
-                    {project.deliverables.map((deliv, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-xs text-[#302B27]">
-                        <span className="w-4 h-4 rounded-full bg-[#B96545]/15 text-[#873F30] flex items-center justify-center shrink-0">
+                  <div className="space-y-2.5">
+                    {project.deliverables.map((deliv) => (
+                      <div key={deliv} className="flex items-center gap-2.5 text-xs text-[#1A1715]">
+                        <span className="w-4 h-4 rounded-full bg-[#C85A32]/15 text-[#B34A24] flex items-center justify-center shrink-0">
                           <Check className="w-2.5 h-2.5" />
                         </span>
                         <span>{deliv}</span>
@@ -260,54 +237,51 @@ export default async function ProjectDetailPage({
                   </div>
                 </div>
 
-                {/* Attribution note */}
-                <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#302B27]/8 text-xs text-[#71645A]">
-                  <p className="font-mono text-[11px] text-[#873F30] font-semibold mb-1">
-                    Authenticity Disclosure
-                  </p>
-                  <p>
-                    This project is an illustrative concept engineered by Vuqentra to demonstrate design,
-                    architecture, and frontend execution. No private customer data is used.
-                  </p>
+                <div className="p-5 rounded-2xl bg-[#F8F4EC] border border-[rgba(26,23,21,0.08)] space-y-2 text-xs text-[#5C544D]">
+                  <div className="font-semibold uppercase tracking-wider text-[#B34A24]">
+                    Implementation Notes
+                  </div>
+                  <ul className="space-y-1.5 leading-relaxed">
+                    {project.implementationNotes.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </div>
           </Container>
         </section>
 
-        {/* Project Specific Inquiry CTA */}
-        <section className="py-20 md:py-28 bg-[#302B27] text-[#F5F0E8] relative overflow-hidden select-none">
+        {/* Next Project & Compact Inquiry Strip */}
+        <section className="py-16 sm:py-20 bg-[#1A1715] text-[#FBF8F3] border-t border-white/10">
           <Container size="wide">
-            <div className="max-w-3xl mx-auto text-center space-y-6">
-              <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#D5A98C] font-semibold">
-                BUILD A SIMILAR PLATFORM
-              </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#F5F0E8] font-normal leading-tight">
-                Interested in building something like{" "}
-                <span className="italic text-[#D5A98C]">{project.title}?</span>
-              </h2>
-              <p className="text-sm sm:text-base text-[#E8DCCB]/80 max-w-xl mx-auto leading-relaxed">
-                Whether you need an authoritative website, a high-converting store or an internal business tool,
-                we can engineer the right software for your operational needs.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-3">
+                <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.2em] text-[#D5A98C]">
+                  Have a project in mind?
+                </span>
+                <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#FBF8F3]">
+                  Interested in building something like{" "}
+                  <span className="italic text-[#D5A98C]">{project.title}?</span>
+                </h2>
+              </div>
+
+              <div className="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-4">
                 <Link
-                  href={`/#contact?service=${encodeURIComponent(project.title)}`}
-                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#B96545] text-[#FFFFFF] text-sm font-semibold hover:bg-[#873F30] transition-colors group"
+                  href="/#contact"
+                  className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-[10px] bg-[#C85A32] hover:bg-[#B34A24] text-white text-sm font-semibold transition-colors no-underline"
                 >
-                  <span>Discuss Your Project</span>
-                  <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <span>Discuss a project</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
 
-                <a
-                  href="https://wa.me/919179176239"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#FFFFFF]/10 border border-[#FFFFFF]/20 text-[#F5F0E8] text-sm font-semibold hover:bg-[#FFFFFF]/20 transition-colors"
+                <Link
+                  href={`/work/${nextProject.slug}`}
+                  className="group inline-flex items-center gap-2 px-5 py-3.5 rounded-[10px] bg-white/[0.06] border border-white/15 hover:border-[#D5A98C] text-[#FBF8F3] text-sm font-medium transition-colors no-underline"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#D5A98C]" />
-                  <span>WhatsApp: +91 91791 76239</span>
-                </a>
+                  <span>Next: {nextProject.title}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
               </div>
             </div>
           </Container>

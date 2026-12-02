@@ -1,398 +1,135 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Calendar,
-  CheckCircle2,
-  ClipboardList,
-  Layers,
-  ShoppingBag,
-  UtensilsCrossed,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
-
-type WorkFilter = "all" | "concept" | "experience";
-
-interface ShowcaseWorkItem {
-  id: string;
-  kind: "concept" | "experience";
-  kindLabel: string;
-  category: string;
-  title: string;
-  description: string;
-  previewUrl: string;
-  techStack: string[];
-  href: string;
-  linkLabel: string;
-  previewVariant: "dining" | "commerce" | "saas" | "strategybugs" | "quickit";
-}
-
-const WORK_ITEMS: ShowcaseWorkItem[] = [
-  {
-    id: "aura-trattoria",
-    kind: "concept",
-    kindLabel: "Illustrative Concept",
-    category: "Hospitality Website",
-    title: "Aura Trattoria & Dining",
-    description:
-      "Commission-free reservation experience with seasonal tasting menus and direct table slot selection.",
-    previewUrl: "auratrattoria.concept/reserve",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS"],
-    href: "/work/restaurant-hospitality-website",
-    linkLabel: "Inspect concept",
-    previewVariant: "dining",
-  },
-  {
-    id: "strategybugs",
-    kind: "experience",
-    kindLabel: "Relevant Team Experience",
-    category: "Studio Management SaaS",
-    title: "StrategyBugs",
-    description:
-      "Multi-tenant studio operations platform supporting resource scheduling, timesheets, and Xero payroll workflows.",
-    previewUrl: "strategybugs.experience/schedule",
-    techStack: ["Node.js", "React", "PostgreSQL", "Xero API"],
-    href: "/#contact",
-    linkLabel: "Discuss similar system",
-    previewVariant: "strategybugs",
-  },
-  {
-    id: "maison-terracotta",
-    kind: "concept",
-    kindLabel: "Illustrative Concept",
-    category: "Direct-to-Consumer Ecommerce",
-    title: "Maison Terracotta",
-    description:
-      "Editorial product storefront designed for clean variant discovery, cart drawer speed, and direct checkout.",
-    previewUrl: "maisonterracotta.concept/shop",
-    techStack: ["WooCommerce", "Next.js", "Stripe"],
-    href: "/work/artisan-ecommerce-store",
-    linkLabel: "Inspect concept",
-    previewVariant: "commerce",
-  },
-  {
-    id: "quickit",
-    kind: "experience",
-    kindLabel: "Relevant Team Experience",
-    category: "Business Application",
-    title: "Quickit",
-    description:
-      "Internal task execution and team productivity web application engineered for fast daily operational workflows.",
-    previewUrl: "quickit.experience/tasks",
-    techStack: ["React", "TypeScript", "REST APIs"],
-    href: "/#contact",
-    linkLabel: "Discuss similar app",
-    previewVariant: "quickit",
-  },
-  {
-    id: "strata-saas",
-    kind: "concept",
-    kindLabel: "Illustrative Concept",
-    category: "Multi-Tenant SaaS Platform",
-    title: "Strata SaaS Operations",
-    description:
-      "Role-based workspace console with tenant isolation, automated invoicing rules, and operational audit feeds.",
-    previewUrl: "strata-ops.concept/console",
-    techStack: ["Next.js", "PostgreSQL", "RBAC"],
-    href: "/work/saas-management-platform",
-    linkLabel: "Inspect concept",
-    previewVariant: "saas",
-  },
-];
-
-function WorkMiniPreview({ variant }: { variant: ShowcaseWorkItem["previewVariant"] }) {
-  if (variant === "dining") {
-    return (
-      <div className="rounded-xl bg-white border border-ink-subtle p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between text-[10px] font-mono">
-          <span className="inline-flex items-center gap-1.5 text-terracotta-accessible font-semibold uppercase tracking-wider">
-            <UtensilsCrossed className="w-3 h-3" />
-            Table Reservations
-          </span>
-          <span className="px-2 py-0.5 rounded-full bg-sand text-espresso-ink">Direct</span>
-        </div>
-        <div className="grid grid-cols-3 gap-2 text-[10px] font-mono">
-          <div className="p-2 rounded-lg bg-paper border border-ink-subtle text-center">
-            <div className="text-ink-muted">Date</div>
-            <div className="text-espresso-ink font-semibold mt-0.5">Fri 19:30</div>
-          </div>
-          <div className="p-2 rounded-lg bg-paper border border-ink-subtle text-center">
-            <div className="text-ink-muted">Guests</div>
-            <div className="text-espresso-ink font-semibold mt-0.5">4 Seated</div>
-          </div>
-          <div className="p-2 rounded-lg bg-terracotta-accessible text-white text-center flex items-center justify-center font-semibold">
-            Confirm
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (variant === "strategybugs") {
-    return (
-      <div className="rounded-xl bg-espresso-ink text-ivory p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between text-[10px] font-mono">
-          <span className="inline-flex items-center gap-1.5 text-terracotta-accent font-semibold uppercase tracking-wider">
-            <Calendar className="w-3 h-3" />
-            Resource &amp; Payroll Sync
-          </span>
-          <span className="px-2 py-0.5 rounded-full bg-terracotta-accessible text-white">
-            Xero Ready
-          </span>
-        </div>
-        <div className="space-y-1.5 text-[11px]">
-          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg dark-editorial-card">
-            <span className="text-ivory">Weekly Timesheets</span>
-            <span className="font-mono text-[10px] text-terracotta-accent">Verified</span>
-          </div>
-          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg dark-editorial-card">
-            <span className="text-ivory">Studio Roster Allocation</span>
-            <span className="font-mono text-[10px] text-dark-body">Multi-tenant</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (variant === "commerce") {
-    return (
-      <div className="rounded-xl bg-white border border-ink-subtle p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between text-[10px] font-mono">
-          <span className="inline-flex items-center gap-1.5 text-terracotta-accessible font-semibold uppercase tracking-wider">
-            <ShoppingBag className="w-3 h-3" />
-            Catalog &amp; Cart
-          </span>
-          <span className="px-2 py-0.5 rounded-full bg-sand text-espresso-ink">Storefront</span>
-        </div>
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="p-2.5 rounded-lg bg-paper border border-ink-subtle">
-            <div className="font-serif text-espresso-ink">Ceramic Vase</div>
-            <div className="font-mono text-[10px] text-terracotta-accessible mt-0.5">$74.00</div>
-          </div>
-          <div className="p-2.5 rounded-lg bg-paper border border-ink-subtle flex flex-col justify-between">
-            <span className="font-mono text-[10px] text-ink-muted">1-Page Bag</span>
-            <span className="font-mono text-[10px] font-semibold text-espresso-ink">
-              Checkout &rarr;
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (variant === "quickit") {
-    return (
-      <div className="rounded-xl bg-white border border-ink-subtle p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between text-[10px] font-mono">
-          <span className="inline-flex items-center gap-1.5 text-terracotta-accessible font-semibold uppercase tracking-wider">
-            <ClipboardList className="w-3 h-3" />
-            Daily Operations Queue
-          </span>
-          <span className="px-2 py-0.5 rounded-full bg-espresso-ink text-ivory">REST API</span>
-        </div>
-        <div className="space-y-1.5 text-xs">
-          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-paper border border-ink-subtle">
-            <span className="inline-flex items-center gap-1.5 text-espresso-ink">
-              <CheckCircle2 className="w-3.5 h-3.5 text-terracotta-accessible" />
-              Dispatch morning checklist
-            </span>
-            <span className="font-mono text-[10px] text-ink-muted">Done</span>
-          </div>
-          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-paper border border-ink-subtle">
-            <span className="text-espresso-ink">Inventory reconciliation</span>
-            <span className="font-mono text-[10px] text-terracotta-accessible">Active</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="rounded-xl bg-espresso-ink text-ivory p-3.5 space-y-2.5">
-      <div className="flex items-center justify-between text-[10px] font-mono">
-        <span className="inline-flex items-center gap-1.5 text-terracotta-accent font-semibold uppercase tracking-wider">
-          <Layers className="w-3 h-3" />
-          Tenant Console
-        </span>
-        <span className="px-2 py-0.5 rounded-full bg-terracotta-accessible text-white">RBAC</span>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="p-2 rounded-lg dark-editorial-card">
-          <div className="font-mono text-[10px] text-dark-muted">Workspaces</div>
-          <div className="font-serif text-sm text-ivory mt-0.5">Isolated</div>
-        </div>
-        <div className="p-2 rounded-lg dark-editorial-card">
-          <div className="font-mono text-[10px] text-dark-muted">Audit Trail</div>
-          <div className="font-serif text-sm text-ivory mt-0.5">Immutable</div>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { Reveal } from "@/components/ui/reveal";
+import {
+  FeaturedStorefrontMockup,
+  OperationsDashboardMockup,
+  TravelPlatformMockup,
+} from "@/components/home/work-mockups";
 
 export function HomeWorkShowcase() {
-  const [filter, setFilter] = useState<WorkFilter>("all");
-
-  const visibleItems = WORK_ITEMS.filter((item) =>
-    filter === "all" ? true : item.kind === filter,
-  );
-
   return (
     <section
       id="work"
-      className="scroll-mt-24 below-fold-section py-20 sm:py-24 lg:py-28 bg-ivory border-t border-ink-subtle select-none"
+      className="scroll-mt-24 below-fold-section bg-[#FBF8F3] py-20 sm:py-28 lg:py-32"
     >
       <Container size="wide">
-        {/* Section Header + Honest Distinction */}
-        <div className="mb-10 sm:mb-12 pb-8 border-b border-ink-subtle flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl space-y-4">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-terracotta-accent" aria-hidden="true" />
-              <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-accessible">
-                Work &amp; Engineering Experience
-              </span>
+        {/* Split Asymmetric Section Header */}
+        <Reveal>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mb-12 sm:mb-16">
+            <div className="lg:col-span-5 pt-1">
+              <div className="inline-flex items-center gap-2.5">
+                <span className="w-2 h-2 rounded-full bg-[#C85A32]" aria-hidden="true" />
+                <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.2em] text-[#5C544D]">
+                  Selected Work
+                </span>
+              </div>
             </div>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-espresso-ink leading-[1.12]">
-              Illustrative concepts and{" "}
-              <span className="italic text-terracotta-accent">real engineering background.</span>
-            </h2>
-            <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-              We label every item clearly: <strong className="text-espresso-ink font-medium">Illustrative Concepts</strong> demonstrate interface design and architecture built by Vuqentra, while <strong className="text-espresso-ink font-medium">Relevant Team Experience</strong> highlights software systems our engineers have worked on.
-            </p>
+
+            <div className="lg:col-span-7 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+              <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.35rem] font-normal tracking-[-0.025em] text-[#1A1715] leading-[1.06]">
+                Making complex work
+                <br />
+                <span className="italic text-[#C85A32]">feel simple.</span>
+              </h2>
+
+              <Link
+                href="/work"
+                className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#B34A24] hover:text-[#1A1715] transition-colors no-underline pb-1 border-b border-[#B34A24]/40 hover:border-[#1A1715] self-start sm:self-end shrink-0"
+              >
+                <span>View all work</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
           </div>
+        </Reveal>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <div
-              className="inline-flex items-center rounded-full bg-paper border border-ink-subtle p-1"
-              role="tablist"
-              aria-label="Filter work showcase"
-            >
-              {[
-                { id: "all" as const, label: "All" },
-                { id: "concept" as const, label: "Illustrative Concepts" },
-                { id: "experience" as const, label: "Relevant Experience" },
-              ].map((tab) => {
-                const isSelected = filter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setFilter(tab.id)}
-                    className={`relative px-3.5 py-1.5 rounded-full font-mono text-[11px] font-medium transition-colors cursor-pointer ${
-                      isSelected ? "text-white" : "text-espresso-ink hover-terracotta"
-                    }`}
-                  >
-                    {isSelected && (
-                      <span
-                        className="absolute inset-0 rounded-full bg-terracotta-accessible"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
+        {/* Showcase Composition */}
+        <div className="space-y-12 lg:space-y-16">
+          {/* Featured Full-Width Storefront Concept: Maison Terracotta */}
+          <Reveal>
             <Link
-              href="/work"
-              className="group inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full btn-espresso-outline font-mono text-xs font-semibold uppercase tracking-wider no-underline shrink-0"
+              href="/work/artisan-ecommerce-store"
+              className="group block no-underline space-y-6"
             >
-              <span>Full portfolio</span>
-              <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <FeaturedStorefrontMockup />
+
+              {/* 3-Column Editorial Metadata Strip */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start pt-1">
+                <div className="md:col-span-4">
+                  <span className="text-[10px] font-sans font-semibold uppercase tracking-[0.2em] text-[#C85A32]">
+                    Illustrative Concept
+                  </span>
+                </div>
+
+                <div className="md:col-span-4 space-y-1">
+                  <h3 className="font-serif text-xl sm:text-2xl font-normal tracking-tight text-[#1A1715] group-hover:text-[#B34A24] transition-colors">
+                    Maison Terracotta &mdash; Editorial Storefront
+                  </h3>
+                  <p className="text-xs text-[#5C544D]">
+                    WooCommerce &middot; Next.js &middot; Stripe Checkout
+                  </p>
+                </div>
+
+                <div className="md:col-span-4 flex items-center justify-between gap-4">
+                  <p className="text-xs sm:text-[13px] leading-relaxed text-[#5C544D]">
+                    Artisanal homeware storefront built for fast variant discovery,
+                    cart drawer speed, and direct checkout.
+                  </p>
+                  <ArrowRight className="w-4 h-4 text-[#B34A24] shrink-0 transition-transform group-hover:translate-x-1" />
+                </div>
+              </div>
             </Link>
+          </Reveal>
+
+          {/* Paired Case Study Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+            {/* Left Card: StrategyBugs */}
+            <Reveal delay={0.06}>
+              <Link
+                href="/work"
+                className="group block no-underline space-y-5"
+              >
+                <OperationsDashboardMockup />
+
+                <div className="space-y-1.5">
+                  <span className="block text-[10px] font-sans font-semibold uppercase tracking-[0.2em] text-[#C85A32]">
+                    Relevant Team Experience
+                  </span>
+                  <h3 className="font-serif text-2xl sm:text-[1.65rem] font-normal tracking-tight text-[#1A1715] group-hover:text-[#B34A24] transition-colors">
+                    StrategyBugs &mdash; Studio Operations SaaS
+                  </h3>
+                  <p className="text-xs text-[#5C544D]">
+                    Node.js &middot; React &middot; PostgreSQL &middot; Xero Payroll API
+                  </p>
+                </div>
+              </Link>
+            </Reveal>
+
+            {/* Right Card: Solace Wellness */}
+            <Reveal delay={0.14}>
+              <Link
+                href="/work/booking-appointment-platform"
+                className="group block no-underline space-y-5"
+              >
+                <TravelPlatformMockup />
+
+                <div className="space-y-1.5">
+                  <span className="block text-[10px] font-sans font-semibold uppercase tracking-[0.2em] text-[#C85A32]">
+                    Illustrative Concept
+                  </span>
+                  <h3 className="font-serif text-2xl sm:text-[1.65rem] font-normal tracking-tight text-[#1A1715] group-hover:text-[#B34A24] transition-colors">
+                    Solace Wellness &mdash; Booking Platform
+                  </h3>
+                  <p className="text-xs text-[#5C544D]">
+                    Next.js &middot; TypeScript &middot; Practitioner Scheduling &amp; WhatsApp Alerts
+                  </p>
+                </div>
+              </Link>
+            </Reveal>
           </div>
-        </div>
-
-        {/* Filtered Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibleItems.map((item) => (
-            <article
-              key={item.id}
-              className="group hp-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover-border-terracotta hover:shadow-md"
-            >
-                <div className="space-y-4">
-                  {/* Clear Distinction Badge */}
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                        item.kind === "concept"
-                          ? "bg-sand text-terracotta-accessible border border-ink-subtle"
-                          : "bg-espresso-ink text-ivory"
-                      }`}
-                    >
-                      {item.kindLabel}
-                    </span>
-                    <span className="font-mono text-[10px] text-ink-muted truncate">
-                      {item.category}
-                    </span>
-                  </div>
-
-                  {/* Paper Showcase Chrome + Interactive UI Preview */}
-                  <div className="rounded-2xl bg-paper border border-ink-subtle p-3 space-y-2">
-                    <div className="flex items-center justify-between gap-2 px-1">
-                      <div className="flex items-center gap-1" aria-hidden="true">
-                        <span className="w-1.5 h-1.5 rounded-full bg-espresso-ink opacity-25" />
-                        <span className="w-1.5 h-1.5 rounded-full bg-espresso-ink opacity-25" />
-                        <span className="w-1.5 h-1.5 rounded-full bg-terracotta-accent opacity-75" />
-                      </div>
-                      <span className="font-mono text-[10px] text-ink-muted truncate">
-                        {item.previewUrl}
-                      </span>
-                    </div>
-
-                    <WorkMiniPreview variant={item.previewVariant} />
-
-                    <div className="flex items-center justify-between px-1 font-mono text-[9px] uppercase tracking-wider text-ink-muted">
-                      <span>
-                        {item.kind === "concept"
-                          ? "Illustrative concept UI"
-                          : "Representative UI preview"}
-                      </span>
-                      <span>Sample data</span>
-                    </div>
-                  </div>
-
-                  {/* Copy */}
-                  <div className="space-y-2">
-                    <h3 className="font-serif text-2xl font-normal text-espresso-ink group-hover-terracotta transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-ink-muted leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 pt-4 border-t border-ink-subtle space-y-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {item.techStack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2.5 py-0.5 rounded-full bg-paper border border-ink-subtle font-mono text-[10px] text-espresso-ink"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <Link
-                    href={item.href}
-                    className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-terracotta-accessible hover-text-espresso transition-colors no-underline"
-                  >
-                    <span>{item.linkLabel}</span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </Link>
-                </div>
-              </article>
-            ))}
         </div>
       </Container>
     </section>

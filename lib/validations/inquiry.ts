@@ -27,60 +27,59 @@ export function sanitizeText(input: string): string {
     .trim();
 }
 
-export const inquirySchema = z.object({
-  full_name: z
-    .string()
-    .trim()
-    .min(2, { message: "Full name must be at least 2 characters." })
-    .max(100, { message: "Full name must not exceed 100 characters." })
-    .transform(sanitizeText),
+export const inquirySchema = z
+  .object({
+    full_name: z
+      .string()
+      .trim()
+      .min(2, { message: "Full name must be at least 2 characters." })
+      .max(100, { message: "Full name must not exceed 100 characters." })
+      .transform(sanitizeText),
 
-  phone: z
-    .string()
-    .trim()
-    .min(7, { message: "Please provide a valid phone or WhatsApp number." })
-    .max(25, { message: "Phone number is too long." })
-    .refine((val) => normalizePhoneNumber(val).isValid, {
-      message: "Please enter a valid phone or WhatsApp number with 7 to 15 digits.",
-    })
-    .transform((val) => normalizePhoneNumber(val).normalized),
+    phone: z
+      .string()
+      .trim()
+      .max(25, { message: "Phone number is too long." })
+      .optional()
+      .or(z.literal(""))
+      .refine((val) => !val || normalizePhoneNumber(val).isValid, {
+        message: "Please enter a valid phone or WhatsApp number with 7 to 15 digits.",
+      })
+      .transform((val) =>
+        val && val.trim().length > 0 ? normalizePhoneNumber(val).normalized : "Not provided"
+      ),
 
-  email: z
-    .string()
-    .trim()
-    .max(255, { message: "Email address cannot exceed 255 characters." })
-    .optional()
-    .or(z.literal(""))
-    .refine((val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
-      message: "Please enter a valid email address.",
-    })
-    .transform((val) => (val && val.trim().length > 0 ? sanitizeText(val.toLowerCase()) : null)),
+    email: z
+      .string()
+      .trim()
+      .min(1, { message: "Please enter your email address." })
+      .max(255, { message: "Email address cannot exceed 255 characters." })
+      .refine((val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+        message: "Please enter a valid email address.",
+      })
+      .transform((val) => sanitizeText(val.toLowerCase())),
 
-  service_type: z.enum(SERVICE_OPTIONS, {
-    message: "Please select a valid service from the options.",
-  }),
+    service_type: z.enum(SERVICE_OPTIONS, {
+      message: "Please select a valid service from the options.",
+    }),
 
-  budget: z
-    .enum(BUDGET_OPTIONS, {
-      message: "Please select an estimated budget bracket.",
-    })
-    .optional()
-    .or(z.literal(""))
-    .transform((val) => (val && val.trim().length > 0 ? val : null)),
+    budget: z
+      .enum(BUDGET_OPTIONS, {
+        message: "Please select an estimated budget bracket.",
+      })
+      .optional()
+      .or(z.literal(""))
+      .transform((val) => (val && val.trim().length > 0 ? val : null)),
 
-  project_details: z
-    .string()
-    .trim()
-    .min(10, { message: "Project description must be at least 10 characters." })
-    .max(3000, { message: "Project description must not exceed 3,000 characters." })
-    .transform(sanitizeText),
+    project_details: z
+      .string()
+      .trim()
+      .min(10, { message: "Project description must be at least 10 characters." })
+      .max(3000, { message: "Project description must not exceed 3,000 characters." })
+      .transform(sanitizeText),
 
-  // Honeypot spam field: must remain empty
-  website_url: z
-    .string()
-    .max(100)
-    .optional()
-    .or(z.literal("")),
-});
+    // Honeypot spam field: must remain empty
+    website_url: z.string().max(100).optional().or(z.literal("")),
+  });
 
 export type ValidatedInquiryData = z.infer<typeof inquirySchema>;
