@@ -113,10 +113,9 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
-          isScrolled
-            ? "bg-[#FBF8F3]/98 border-b border-[rgba(26,23,21,0.1)] shadow-[0_4px_16px_-6px_rgba(26,23,21,0.06)]"
-            : "bg-[#FBF8F3] border-b border-[rgba(26,23,21,0.06)]"
+        className={`sticky top-0 z-50 w-full transition-colors duration-200 ${isScrolled
+          ? "bg-[#FBF8F3]/98 border-b border-[rgba(26,23,21,0.1)] shadow-[0_4px_16px_-6px_rgba(26,23,21,0.06)]"
+          : "bg-[#FBF8F3] border-b border-[rgba(26,23,21,0.06)]"
           }`}
       >
         <Container size="wide">
@@ -145,8 +144,8 @@ export function Navbar() {
                     href={item.href}
                     onClick={() => handleNavClick(item.label)}
                     className={`relative text-[14px] font-sans font-medium transition-colors duration-200 no-underline py-1.5 ${isActive
-                        ? "text-[#B34A24]"
-                        : "text-[#1A1715]/80 hover:text-[#B34A24]"
+                      ? "text-[#B34A24]"
+                      : "text-[#1A1715]/80 hover:text-[#B34A24]"
                       }`}
                   >
                     <span>{item.label}</span>
@@ -234,8 +233,8 @@ export function Navbar() {
                         setMobileMenuOpen(false);
                       }}
                       className={`group flex items-center justify-between py-3 px-3 rounded-xl text-xl font-serif transition-colors no-underline ${activeItem === item.label
-                          ? "text-[#B34A24] bg-[#F5EFE6] font-medium"
-                          : "text-[#1A1715] hover:text-[#B34A24] hover:bg-[#F5EFE6]/70"
+                        ? "text-[#B34A24] bg-[#F5EFE6] font-medium"
+                        : "text-[#1A1715] hover:text-[#B34A24] hover:bg-[#F5EFE6]/70"
                         }`}
                     >
                       <span>{item.label}</span>
