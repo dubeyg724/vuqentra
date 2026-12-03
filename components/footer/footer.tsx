@@ -25,7 +25,7 @@ const PRODUCT_ITEMS = [
 
 export function Footer() {
   return (
-    <footer className="relative w-full bg-[#1A1715] text-[#FBF8F3] border-t border-white/10 pt-16 pb-10 sm:pt-20 sm:pb-12 overflow-hidden">
+    <footer className="below-fold-section relative w-full bg-[#1A1715] text-[#FBF8F3] border-t border-white/10 pt-16 pb-10 sm:pt-20 sm:pb-12 overflow-hidden">
       {/* Soft Terracotta Ambient Depth */}
       <div
         className="pointer-events-none absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-[#C85A32]/10 blur-3xl"

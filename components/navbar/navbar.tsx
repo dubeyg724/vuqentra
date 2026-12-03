@@ -21,14 +21,14 @@ export function Navbar() {
     pathname.startsWith("/work")
       ? "Work"
       : pathname === "/services"
-      ? "Services"
-      : pathname === "/about"
-      ? "About"
-      : pathname === "/contact"
-      ? "Contact"
-      : pathname === "/"
-      ? activeSection
-      : null;
+        ? "Services"
+        : pathname === "/about"
+          ? "About"
+          : pathname === "/contact"
+            ? "Contact"
+            : pathname === "/"
+              ? activeSection
+              : null;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -113,11 +113,11 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
           isScrolled
-            ? "bg-[#FBF8F3]/95 backdrop-blur-md border-b border-[rgba(26,23,21,0.1)] shadow-[0_4px_20px_-6px_rgba(26,23,21,0.06)]"
-            : "bg-[#FBF8F3]/90 backdrop-blur-xs border-b border-[rgba(26,23,21,0.06)]"
-        }`}
+            ? "bg-[#FBF8F3]/98 border-b border-[rgba(26,23,21,0.1)] shadow-[0_4px_16px_-6px_rgba(26,23,21,0.06)]"
+            : "bg-[#FBF8F3] border-b border-[rgba(26,23,21,0.06)]"
+          }`}
       >
         <Container size="wide">
           <div className="grid grid-cols-2 md:grid-cols-12 items-center h-[74px] sm:h-[82px]">
@@ -144,11 +144,10 @@ export function Navbar() {
                     key={item.label}
                     href={item.href}
                     onClick={() => handleNavClick(item.label)}
-                    className={`relative text-[14px] font-sans font-medium transition-colors duration-200 no-underline py-1.5 ${
-                      isActive
+                    className={`relative text-[14px] font-sans font-medium transition-colors duration-200 no-underline py-1.5 ${isActive
                         ? "text-[#B34A24]"
                         : "text-[#1A1715]/80 hover:text-[#B34A24]"
-                    }`}
+                      }`}
                   >
                     <span>{item.label}</span>
                     {isActive && (
@@ -220,47 +219,46 @@ export function Navbar() {
             transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
             className="fixed inset-x-0 top-[74px] bottom-0 z-40 bg-[#FBF8F3] border-t border-[rgba(26,23,21,0.1)] md:hidden flex flex-col justify-between p-6 overflow-y-auto"
           >
-          <div className="space-y-6 pt-3">
-            <div>
-              <span className="text-[11px] font-semibold tracking-[0.18em] text-[#B34A24] uppercase block mb-3 px-2">
-                Navigation
-              </span>
-              <nav className="flex flex-col space-y-1">
-                {NAV_ITEMS.map((item) => (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => {
-                      handleNavClick(item.label);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`group flex items-center justify-between py-3 px-3 rounded-xl text-xl font-serif transition-colors no-underline ${
-                      activeItem === item.label
-                        ? "text-[#B34A24] bg-[#F5EFE6] font-medium"
-                        : "text-[#1A1715] hover:text-[#B34A24] hover:bg-[#F5EFE6]/70"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 text-[#B34A24]" />
-                  </Link>
-                ))}
-              </nav>
+            <div className="space-y-6 pt-3">
+              <div>
+                <span className="text-[11px] font-semibold tracking-[0.18em] text-[#B34A24] uppercase block mb-3 px-2">
+                  Navigation
+                </span>
+                <nav className="flex flex-col space-y-1">
+                  {NAV_ITEMS.map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => {
+                        handleNavClick(item.label);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`group flex items-center justify-between py-3 px-3 rounded-xl text-xl font-serif transition-colors no-underline ${activeItem === item.label
+                          ? "text-[#B34A24] bg-[#F5EFE6] font-medium"
+                          : "text-[#1A1715] hover:text-[#B34A24] hover:bg-[#F5EFE6]/70"
+                        }`}
+                    >
+                      <span>{item.label}</span>
+                      <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 text-[#B34A24]" />
+                    </Link>
+                  ))}
+                </nav>
+              </div>
             </div>
-          </div>
 
-          <div className="border-t border-[rgba(26,23,21,0.1)] pt-5 pb-3 space-y-3">
-            <Link
-              href="/contact"
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#C85A32] hover:bg-[#B34A24] text-white font-sans text-sm font-semibold shadow-sm no-underline"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <span>Discuss a project</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-            <div className="text-center text-xs text-[#5C544D]">
-              Digital Product &amp; Software Studio
+            <div className="border-t border-[rgba(26,23,21,0.1)] pt-5 pb-3 space-y-3">
+              <Link
+                href="/contact"
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#C85A32] hover:bg-[#B34A24] text-white font-sans text-sm font-semibold shadow-sm no-underline"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <span>Discuss a project</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+              <div className="text-center text-xs text-[#5C544D]">
+                Digital Product &amp; Software Studio
+              </div>
             </div>
-          </div>
           </motion.div>
         )}
       </AnimatePresence>

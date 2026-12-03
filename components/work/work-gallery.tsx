@@ -47,7 +47,7 @@ export function WorkGallery() {
   return (
     <section
       id="portfolio-grid"
-      className="scroll-mt-24 py-14 sm:py-20 lg:py-24 bg-[#FBF8F3]"
+      className="scroll-mt-24 below-fold-section py-14 sm:py-20 lg:py-24 bg-[#FBF8F3]"
     >
       <Container size="wide">
         <div className="space-y-12">

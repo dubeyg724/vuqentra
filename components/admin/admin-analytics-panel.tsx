@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -21,6 +21,7 @@ import type {
 
 interface AdminAnalyticsPanelProps {
   onUnauthorized: () => void;
+  initialData?: AdminAnalyticsResponse | null;
 }
 
 const RANGE_OPTIONS: { value: AnalyticsRange; label: string }[] = [
@@ -50,22 +51,31 @@ function DeviceIcon({ type }: { type: DeviceType }) {
   return <Monitor className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />;
 }
 
-export function AdminAnalyticsPanel({ onUnauthorized }: AdminAnalyticsPanelProps) {
+export function AdminAnalyticsPanel({
+  onUnauthorized,
+  initialData = null,
+}: AdminAnalyticsPanelProps) {
   const [range, setRange] = useState<AnalyticsRange>("30d");
   const [pathFilter, setPathFilter] = useState<string>("all");
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
 
-  const [data, setData] = useState<AdminAnalyticsResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<AdminAnalyticsResponse | null>(initialData);
+  const [loading, setLoading] = useState(!initialData);
   const [refreshing, setRefreshing] = useState(false);
   const [pruning, setPruning] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const isFirstSearchEffect = useRef(true);
+  const skippedInitialFetch = useRef(Boolean(initialData));
 
   useEffect(() => {
+    if (isFirstSearchEffect.current) {
+      isFirstSearchEffect.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
       setPage(1);
@@ -74,6 +84,19 @@ export function AdminAnalyticsPanel({ onUnauthorized }: AdminAnalyticsPanelProps
   }, [searchInput]);
 
   useEffect(() => {
+    if (
+      skippedInitialFetch.current &&
+      range === "30d" &&
+      page === 1 &&
+      pathFilter === "all" &&
+      !debouncedSearch &&
+      reloadNonce === 0
+    ) {
+      skippedInitialFetch.current = false;
+      return;
+    }
+    skippedInitialFetch.current = false;
+
     const controller = new AbortController();
 
     async function fetchAnalytics() {

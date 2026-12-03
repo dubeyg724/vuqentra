@@ -12,7 +12,7 @@ export function SelectedExperience() {
   );
 
   return (
-    <section className="py-20 sm:py-28 bg-[#F5EFE6] border-y border-[rgba(26,23,21,0.08)]">
+    <section className="below-fold-section py-20 sm:py-28 bg-[#F5EFE6] border-y border-[rgba(26,23,21,0.08)]">
       <Container size="wide">
         <Reveal>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end mb-12 sm:mb-14">

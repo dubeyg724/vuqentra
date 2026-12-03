@@ -46,8 +46,8 @@ export function Reveal({
   className = "",
   delay = 0,
   direction = "up",
-  distance = 24,
-  duration = 0.7,
+  distance = 14,
+  duration = 0.42,
   immediate = false,
 }: RevealProps) {
   const shouldReduceMotion = useReducedMotion();
@@ -62,24 +62,16 @@ export function Reveal({
         none: { x: 0, y: 0 },
       }[direction];
 
+  // Render above-the-fold immediate content visible immediately on SSR paint (no opacity: 0 delay)
   if (immediate) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, x: offset.x, y: offset.y }}
-        animate={{ opacity: 1, x: 0, y: 0 }}
-        transition={{ duration, delay, ease: EDITORIAL_EASE }}
-        className={className}
-      >
-        {children}
-      </motion.div>
-    );
+    return <div className={className}>{children}</div>;
   }
 
   return (
     <motion.div
       initial={{ opacity: 0, x: offset.x, y: offset.y }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{ duration, delay, ease: EDITORIAL_EASE }}
       className={className}
     >
@@ -97,13 +89,13 @@ interface StaggerGroupProps {
 export function StaggerGroup({
   children,
   className = "",
-  staggerDelay = 0.08,
+  staggerDelay = 0.045,
 }: StaggerGroupProps) {
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: true, amount: 0.08 }}
       variants={{
         hidden: {},
         visible: {
@@ -126,7 +118,7 @@ interface StaggerItemProps {
 export function StaggerItem({
   children,
   className = "",
-  yOffset = 20,
+  yOffset = 12,
 }: StaggerItemProps) {
   const shouldReduceMotion = useReducedMotion();
 
@@ -137,7 +129,7 @@ export function StaggerItem({
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.65, ease: EDITORIAL_EASE },
+          transition: { duration: 0.4, ease: EDITORIAL_EASE },
         },
       }}
       className={className}

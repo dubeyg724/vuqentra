@@ -178,7 +178,7 @@ export function ServicesShowcaseList() {
           <section
             key={service.id}
             id={`service-${service.id}`}
-            className={`scroll-mt-28 py-12 sm:py-16 ${
+            className={`scroll-mt-28 below-fold-section py-12 sm:py-16 ${
               isSandBand ? "bg-[#F5EFE6]" : "bg-[#FBF8F3]"
             }`}
           >

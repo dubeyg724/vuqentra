@@ -9,7 +9,7 @@ import { Reveal, StaggerGroup, StaggerItem } from "@/components/ui/reveal";
 
 export function WorkCapabilities() {
   return (
-    <section className="py-20 sm:py-28 lg:py-32 bg-[#F5EFE6] border-y border-[rgba(26,23,21,0.08)]">
+    <section className="below-fold-section py-20 sm:py-28 lg:py-32 bg-[#F5EFE6] border-y border-[rgba(26,23,21,0.08)]">
       <Container size="wide">
         {/* Split Header */}
         <Reveal>

@@ -38,8 +38,16 @@ export interface TopVisitorIpStat {
   last_seen: string;
 }
 
+export interface DailyVisitPoint {
+  date: string;
+  label: string;
+  visits: number;
+  uniqueVisitors: number;
+}
+
 export interface AdminAnalyticsResponse {
   summary: AnalyticsSummary;
+  dailySeries?: DailyVisitPoint[];
   topPages: TopPageStat[];
   topVisitors: TopVisitorIpStat[];
   visits: PageVisitRow[];

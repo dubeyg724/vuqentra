@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   BarChart3,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Inbox,
+  LayoutDashboard,
   LogOut,
   MessageCircle,
   RefreshCw,
@@ -17,12 +19,16 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { AdminAnalyticsPanel } from "@/components/admin/admin-analytics-panel";
+import { AdminOverviewPanel } from "@/components/admin/admin-overview-panel";
 import { AdminTeamPanel, type CurrentAdminInfo } from "@/components/admin/admin-team-panel";
+import { VuqentraLogo } from "@/components/ui/vuqentra-logo";
 import {
   buildWhatsAppReplyUrl,
   getInquiryReferenceId,
   InquiryDetailDrawer,
 } from "@/components/admin/inquiry-detail-drawer";
+import type { InitialInquiriesData } from "@/lib/admin/dashboard-data";
+import type { AdminAnalyticsResponse } from "@/types/analytics";
 import { SERVICE_OPTIONS, type InquiryStatus, type ProjectInquiryRow } from "@/types/inquiry";
 
 const statusOptions: { value: InquiryStatus; label: string }[] = [
@@ -77,11 +83,19 @@ function getPageNumbers(current: number, total: number): (number | "ellipsis")[]
 
 interface AdminInboxProps {
   currentUser: CurrentAdminInfo;
+  initialInquiries?: InitialInquiriesData | null;
+  initialAnalytics?: AdminAnalyticsResponse | null;
 }
 
-export function AdminInbox({ currentUser }: AdminInboxProps) {
+export function AdminInbox({
+  currentUser,
+  initialInquiries = null,
+  initialAnalytics = null,
+}: AdminInboxProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"inquiries" | "analytics" | "team">("inquiries");
+  const [activeTab, setActiveTab] = useState<
+    "overview" | "inquiries" | "analytics" | "team"
+  >("overview");
 
   // Server-backed query state
   const [statusFilter, setStatusFilter] = useState<InquiryStatus | "all">("all");
@@ -93,24 +107,32 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
   const [pageSize, setPageSize] = useState(25);
   const [reloadNonce, setReloadNonce] = useState(0);
 
-  // Data state
-  const [inquiries, setInquiries] = useState<ProjectInquiryRow[]>([]);
-  const [counts, setCounts] = useState<InquiryCounts>({
-    all: 0,
-    new: 0,
-    contacted: 0,
-    in_progress: 0,
-    closed: 0,
-  });
-  const [pagination, setPagination] = useState<PaginationState>({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    totalPages: 1,
-  });
-  const [loading, setLoading] = useState(true);
+  // Data state hydrated immediately from SSR when available
+  const [inquiries, setInquiries] = useState<ProjectInquiryRow[]>(
+    initialInquiries?.inquiries ?? [],
+  );
+  const [counts, setCounts] = useState<InquiryCounts>(
+    initialInquiries?.counts ?? {
+      all: 0,
+      new: 0,
+      contacted: 0,
+      in_progress: 0,
+      closed: 0,
+    },
+  );
+  const [pagination, setPagination] = useState<PaginationState>(
+    initialInquiries?.pagination ?? {
+      page: 1,
+      pageSize: 25,
+      total: 0,
+      totalPages: 1,
+    },
+  );
+  const [loading, setLoading] = useState(!initialInquiries);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const isFirstSearchEffect = useRef(true);
+  const skipInitialInquiryFetch = useRef(Boolean(initialInquiries));
 
   // Drawer & bulk selection state
   const [drawerInquiryId, setDrawerInquiryId] = useState<string | null>(null);
@@ -126,6 +148,10 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
 
   // Debounce search input -> resets page to 1 when search changes
   useEffect(() => {
+    if (isFirstSearchEffect.current) {
+      isFirstSearchEffect.current = false;
+      return;
+    }
     const timer = window.setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
       setPage(1);
@@ -134,6 +160,21 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
   }, [searchInput]);
 
   useEffect(() => {
+    if (
+      skipInitialInquiryFetch.current &&
+      page === 1 &&
+      pageSize === 25 &&
+      sortOrder === "newest" &&
+      statusFilter === "all" &&
+      serviceFilter === "all" &&
+      !debouncedSearch &&
+      reloadNonce === 0
+    ) {
+      skipInitialInquiryFetch.current = false;
+      return;
+    }
+    skipInitialInquiryFetch.current = false;
+
     let cancelled = false;
 
     const query = new URLSearchParams({
@@ -352,89 +393,177 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
   const endItem = Math.min(pagination.total, pagination.page * pagination.pageSize);
   const pageNumbers = getPageNumbers(pagination.page, pagination.totalPages);
 
+  const navItems: {
+    id: "overview" | "inquiries" | "analytics" | "team";
+    label: string;
+    icon: typeof LayoutDashboard;
+    badge?: number;
+  }[] = [
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    {
+      id: "inquiries",
+      label: "Inquiries",
+      icon: Inbox,
+      badge: counts.new > 0 ? counts.new : undefined,
+    },
+    { id: "analytics", label: "Analytics", icon: BarChart3 },
+    { id: "team", label: "Team & security", icon: Shield },
+  ];
+
   return (
-    <main className="min-h-screen bg-ivory text-espresso-ink">
-      <header className="border-b border-ink-subtle bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              aria-label="Back to Vuqentra home"
-              className="rounded-full border border-ink-subtle p-2 text-ink-muted transition hover:text-terracotta-accessible"
-            >
-              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+    <div className="min-h-screen bg-[#FBF8F3] text-espresso-ink lg:flex">
+      {/* Desktop Left Espresso Studio Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between bg-[#1A1715] text-[#FBF8F3] border-r border-white/10 p-6 sticky top-0 h-screen">
+        <div className="space-y-8">
+          <div className="space-y-2 pb-5 border-b border-white/10">
+            <Link href="/" className="inline-flex items-center no-underline">
+              <VuqentraLogo variant="dark" />
             </Link>
-            <div>
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-terracotta-accessible">
-                Vuqentra
-              </p>
-              <h1 className="font-serif text-xl sm:text-2xl">Admin workspace</h1>
+            <div className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#D5A98C]">
+              Studio Admin
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <nav
-              aria-label="Admin sections"
-              className="flex rounded-full border border-ink-subtle bg-paper p-1"
-            >
-              <button
-                type="button"
-                onClick={() => setActiveTab("inquiries")}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition ${
-                  activeTab === "inquiries"
-                    ? "bg-white text-espresso-ink shadow-xs"
-                    : "text-ink-muted hover:text-espresso-ink"
-                }`}
-              >
-                <Inbox aria-hidden="true" className="h-3.5 w-3.5" />
-                Inquiries
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("analytics")}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition ${
-                  activeTab === "analytics"
-                    ? "bg-white text-espresso-ink shadow-xs"
-                    : "text-ink-muted hover:text-espresso-ink"
-                }`}
-              >
-                <BarChart3 aria-hidden="true" className="h-3.5 w-3.5" />
-                Analytics
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("team")}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition ${
-                  activeTab === "team"
-                    ? "bg-white text-espresso-ink shadow-xs"
-                    : "text-ink-muted hover:text-espresso-ink"
-                }`}
-              >
-                <Shield aria-hidden="true" className="h-3.5 w-3.5" />
-                Admin &amp; security
-              </button>
-            </nav>
+          <nav aria-label="Admin sidebar navigation" className="space-y-1.5">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition cursor-pointer ${
+                    isActive
+                      ? "bg-[#C85A32] text-white shadow-xs"
+                      : "text-[#FBF8F3]/75 hover:bg-white/[0.06] hover:text-[#FBF8F3]"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <Icon aria-hidden="true" className="h-4 w-4" />
+                    <span>{item.label}</span>
+                  </span>
+                  {typeof item.badge === "number" && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-[#C85A32]/25 text-[#D5A98C]"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
-            <span className="hidden rounded-full border border-ink-subtle bg-paper px-3 py-1.5 font-mono text-[11px] text-ink-muted md:inline-block">
-              @{currentUser.username}
-            </span>
+        <div className="space-y-4 pt-6 border-t border-white/10">
+          <Link
+            href="/"
+            className="flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-xs text-[#FBF8F3]/85 hover:border-[#D5A98C] transition no-underline"
+          >
+            <span>View public site</span>
+            <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 text-[#D5A98C]" />
+          </Link>
 
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <div className="min-w-0">
+              <div className="font-semibold text-[#FBF8F3] truncate">
+                @{currentUser.username}
+              </div>
+              <div className="text-[11px] text-[#FBF8F3]/55 capitalize">
+                {currentUser.role.replace("_", " ")}
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex items-center gap-2 rounded-full border border-ink-subtle px-4 py-2 text-sm text-espresso-ink transition hover:border-terracotta-accessible hover:text-terracotta-accessible"
+              aria-label="Sign out"
+              className="rounded-lg border border-white/15 p-2 text-[#FBF8F3]/80 hover:border-[#C85A32] hover:text-white transition cursor-pointer"
             >
               <LogOut aria-hidden="true" className="h-4 w-4" />
-              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
-      </header>
+      </aside>
 
-      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        {activeTab === "analytics" ? (
-          <AdminAnalyticsPanel onUnauthorized={handleUnauthorized} />
-        ) : activeTab === "team" ? (
+      {/* Main Content Area */}
+      <main className="flex-1 min-w-0">
+        {/* Mobile / Compact Header Bar */}
+        <header className="lg:hidden border-b border-ink-subtle bg-white sticky top-0 z-30">
+          <div className="mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                aria-label="Back to Vuqentra home"
+                className="rounded-full border border-ink-subtle p-2 text-ink-muted transition hover:text-terracotta-accessible"
+              >
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              </Link>
+              <VuqentraLogo variant="light" />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline-block rounded-full border border-ink-subtle bg-paper px-3 py-1 text-xs text-ink-muted">
+                @{currentUser.username}
+              </span>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-ink-subtle px-3 py-1.5 text-xs text-espresso-ink transition hover:border-terracotta-accessible hover:text-terracotta-accessible cursor-pointer"
+              >
+                <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Sign out</span>
+              </button>
+            </div>
+
+            <nav
+              aria-label="Mobile admin sections"
+              className="w-full flex gap-1.5 overflow-x-auto pb-1"
+            >
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                      isActive
+                        ? "bg-[#1A1715] text-white"
+                        : "bg-paper text-ink-muted hover:text-espresso-ink"
+                    }`}
+                  >
+                    <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </header>
+
+        <div className="mx-auto max-w-[1280px] px-4 py-7 sm:px-6 lg:px-10 lg:py-9">
+          {activeTab === "overview" ? (
+            <AdminOverviewPanel
+              counts={counts}
+              recentInquiries={inquiries}
+              analytics={initialAnalytics}
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              onSelectInquiry={(id) => {
+                setDrawerInquiryId(id);
+              }}
+            />
+          ) : activeTab === "analytics" ? (
+            <AdminAnalyticsPanel
+              initialData={initialAnalytics}
+              onUnauthorized={handleUnauthorized}
+            />
+          ) : activeTab === "team" ? (
           <div>
             <div className="mb-6">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
@@ -952,6 +1081,7 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
         onUpdateStatus={updateSingleStatus}
         onDelete={deleteSingleInquiry}
       />
-    </main>
+      </main>
+    </div>
   );
 }
