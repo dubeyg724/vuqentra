@@ -11,7 +11,9 @@ import { ScrollProgressBar } from "@/components/ui/reveal";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
-  title: "Custom Software, Websites & E-commerce",
+  title: {
+    absolute: "Vuqentra — Custom Software, SaaS, Websites & E-commerce Studio",
+  },
   description:
     "Vuqentra designs and builds custom software, SaaS products, WordPress and WooCommerce websites, e-commerce experiences, and business integrations.",
   path: "/",

@@ -9,7 +9,7 @@ import { Container } from "@/components/ui/container";
 import { WORK_PROJECTS, isPreviewableProduct } from "@/data/work-data";
 import { ProjectMockupDispatcher } from "@/components/work/project-mockup-dispatcher";
 import { ScrollProgressBar } from "@/components/ui/reveal";
-import { createPageMetadata } from "@/lib/seo";
+import { createPageMetadata, SITE_URL } from "@/lib/seo";
 
 const PREVIEWABLE_PROJECTS = WORK_PROJECTS.filter((project) =>
   isPreviewableProduct(project.slug)
@@ -68,8 +68,25 @@ export default async function ProjectDetailPage({
   const nextProject =
     PREVIEWABLE_PROJECTS[(currentIndex + 1) % PREVIEWABLE_PROJECTS.length];
 
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: project.title,
+    applicationCategory: project.category,
+    operatingSystem: "Web",
+    description: project.description,
+    url: `${SITE_URL}/work/${project.slug}`,
+    creator: { "@id": `${SITE_URL}/#organization` },
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-[#FBF8F3] text-[#1A1715]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       <ScrollProgressBar />
       <Navbar />
 
