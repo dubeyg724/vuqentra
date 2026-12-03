@@ -156,10 +156,11 @@ export function PrivacyPolicyView() {
                       <a
                         href={`#${section.id}`}
                         onClick={() => setActiveId(section.id)}
-                        className={`block px-3 py-2 rounded-lg text-xs sm:text-[13px] transition-colors no-underline border-l-2 ${isActive
+                        className={`block px-3 py-2 rounded-lg text-xs sm:text-[13px] transition-colors no-underline border-l-2 ${
+                          isActive
                             ? "border-[#C85A32] bg-white text-[#B34A24] font-semibold"
                             : "border-transparent text-[#5C544D] hover:text-[#1A1715] hover:bg-white/60"
-                          }`}
+                        }`}
                       >
                         <span className="tabular-nums mr-1.5">{section.num}.</span>
                         {section.title}
