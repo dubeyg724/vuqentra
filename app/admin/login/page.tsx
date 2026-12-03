@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminLogin } from "@/components/admin/admin-login";
 
 export const metadata: Metadata = {
-  title: "Admin Sign In | Vuqentra",
+  title: "Admin Sign In",
   robots: { index: false, follow: false },
 };
 

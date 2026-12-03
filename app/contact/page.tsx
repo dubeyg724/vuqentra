@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { MessageCircle } from "lucide-react";
 import { Navbar } from "@/components/navbar/navbar";
 import { Footer } from "@/components/footer/footer";
@@ -8,17 +8,12 @@ import { Reveal, ScrollProgressBar } from "@/components/ui/reveal";
 import { InquiryForm } from "@/components/contact/inquiry-form";
 import { ContactInquiryWrapper } from "@/components/contact/contact-inquiry-wrapper";
 
-export const metadata: Metadata = {
-  title: "Start a Project | Contact Vuqentra",
+export const metadata = createPageMetadata({
+  title: "Start a Software or Website Project",
   description:
-    "Share your idea, software scope, or website requirements with Vuqentra. Direct review, practical next steps, and strict confidentiality.",
-  openGraph: {
-    title: "Start a Project | Contact Vuqentra",
-    description:
-      "Tell us what you are building. Every project inquiry is reviewed personally and kept confidential.",
-    type: "website",
-  },
-};
+    "Tell Vuqentra about your custom software, SaaS, WordPress, WooCommerce, or e-commerce project and get practical next steps.",
+  path: "/contact",
+});
 
 function RestrainedShelfPot() {
   return (

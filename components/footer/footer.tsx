@@ -11,6 +11,7 @@ const STUDIO_LINKS = [
   { label: "Work", href: "/work" },
   { label: "Products", href: "/#products" },
   { label: "Services", href: "/services" },
+  { label: "Solutions", href: "/solutions" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Privacy Policy", href: "/privacy" },

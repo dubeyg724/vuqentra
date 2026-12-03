@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Navbar } from "@/components/navbar/navbar";
 import { Footer } from "@/components/footer/footer";
 import { WorkHero } from "@/components/work/work-hero";
@@ -7,17 +7,12 @@ import { SelectedExperience } from "@/components/work/selected-experience";
 import { WorkCta } from "@/components/work/work-cta";
 import { ScrollProgressBar } from "@/components/ui/reveal";
 
-export const metadata: Metadata = {
-  title: "Our Work & Portfolio | VUQENTRA — Digital Product Studio",
+export const metadata = createPageMetadata({
+  title: "Work & Product Portfolio",
   description:
-    "Explore products in development, SaaS platforms, POS software, websites, and illustrative digital concepts engineered by Vuqentra.",
-  openGraph: {
-    title: "Our Work & Portfolio | VUQENTRA — Digital Product Studio",
-    description:
-      "Projects that turn ideas into real solutions. Explore Vuqentra's products in development and selected project experience.",
-    type: "website",
-  },
-};
+    "Explore Vuqentra products in development, illustrative software and website concepts, and selected team experience across SaaS, POS, and business applications.",
+  path: "/work",
+});
 
 export default function WorkPage() {
   return (

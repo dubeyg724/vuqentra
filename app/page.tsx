@@ -8,6 +8,14 @@ import { HowVuqentraWorks } from "@/components/home/testimonial";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Footer } from "@/components/footer/footer";
 import { ScrollProgressBar } from "@/components/ui/reveal";
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata = createPageMetadata({
+  title: "Custom Software, Websites & E-commerce",
+  description:
+    "Vuqentra designs and builds custom software, SaaS products, WordPress and WooCommerce websites, e-commerce experiences, and business integrations.",
+  path: "/",
+});
 
 export default function Home() {
   return (

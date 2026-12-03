@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Navbar } from "@/components/navbar/navbar";
 import { Footer } from "@/components/footer/footer";
 import { ScrollProgressBar } from "@/components/ui/reveal";
@@ -7,17 +7,12 @@ import { ServicesEditorialHero } from "@/components/services/services-editorial-
 import { ServicesShowcaseList } from "@/components/services/services-showcase-list";
 import { ServicesProcessAndFaq } from "@/components/services/services-process-and-faq";
 
-export const metadata: Metadata = {
-  title: "Services | Vuqentra — Custom Software, SaaS, WordPress & Integrations",
+export const metadata = createPageMetadata({
+  title: "Custom Software, WordPress & WooCommerce Services",
   description:
-    "Clear, practical software and website engineering services: custom software, SaaS platforms, WordPress & WooCommerce, e-commerce websites, and workflow integrations.",
-  openGraph: {
-    title: "Services | Vuqentra — Digital Product & Software Studio",
-    description:
-      "Practical software built around how your business works. Explore deliverables, workflow process, and start a project brief.",
-    type: "website",
-  },
-};
+    "Explore Vuqentra services for custom software, SaaS applications, WordPress and WooCommerce websites, e-commerce, and business integrations.",
+  path: "/services",
+});
 
 export default function ServicesPage() {
   return (

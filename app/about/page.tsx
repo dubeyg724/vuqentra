@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Navbar } from "@/components/navbar/navbar";
 import { Footer } from "@/components/footer/footer";
 import { ScrollProgressBar } from "@/components/ui/reveal";
@@ -6,17 +6,12 @@ import { StudioCtaBand } from "@/components/ui/studio-cta-band";
 import { AboutEditorialHero } from "@/components/about/about-editorial-hero";
 import { AboutStudioSections } from "@/components/about/about-studio-sections";
 
-export const metadata: Metadata = {
-  title: "About Vuqentra | Independent Digital Product & Software Studio",
+export const metadata = createPageMetadata({
+  title: "About Our Software Studio",
   description:
-    "Vuqentra is an independent software studio focused on clarity and craft—building custom software, web applications, e-commerce platforms, and original studio products.",
-  openGraph: {
-    title: "About Vuqentra — Independent Software Studio",
-    description:
-      "How Vuqentra combines client software delivery and studio product engineering with plain-English clarity and direct collaboration.",
-    type: "website",
-  },
-};
+    "Meet Vuqentra, an independent digital product and software studio building practical web applications, e-commerce platforms, and original products.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

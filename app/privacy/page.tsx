@@ -1,20 +1,15 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 import { Navbar } from "@/components/navbar/navbar";
 import { Footer } from "@/components/footer/footer";
 import { ScrollProgressBar } from "@/components/ui/reveal";
 import { PrivacyPolicyView } from "@/components/privacy/privacy-policy-view";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Vuqentra",
+export const metadata = createPageMetadata({
+  title: "Privacy Policy",
   description:
-    "How Vuqentra collects, uses, stores, and protects project inquiry details submitted through vuqentra.com.",
-  openGraph: {
-    title: "Privacy Policy | Vuqentra",
-    description:
-      "Plain-English studio privacy policy explaining project inquiry collection, retention, security, and contact requests.",
-    type: "website",
-  },
-};
+    "Read how Vuqentra handles project inquiry information, including collection, use, retention, security, and privacy requests.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

@@ -19,8 +19,8 @@ const PRIVACY_SECTIONS: PrivacySection[] = [
     num: "01",
     title: "Information We Collect",
     paragraphs: [
-      "When you submit a project inquiry through vuqentra.com or contact us directly via WhatsApp, we collect only the details you choose to share: your full name, phone or WhatsApp number, optional email address, selected service category, optional budget range, and project description.",
-      "When you browse public pages on vuqentra.com, our server also records basic visit logs—including the page path, your IP address, approximate region/city headers provided by our hosting network, referring URL, and browser/device type—to understand website traffic and protect against automated abuse. We do not use third-party advertising trackers or sell personal profiles.",
+      "When you submit a project inquiry through the Vuqentra website or contact us directly via WhatsApp, we collect only the details you choose to share: your full name, phone or WhatsApp number, optional email address, selected service category, optional budget range, and project description.",
+      "When you browse public pages on the Vuqentra website, our server also records basic visit logs—including the page path, your IP address, approximate region/city headers provided by our hosting network, referring URL, and browser/device type—to understand website traffic and protect against automated abuse. We do not use third-party advertising trackers or sell personal profiles.",
     ],
   },
   {
@@ -96,7 +96,7 @@ export function PrivacyPolicyView() {
               Privacy Policy
             </h1>
             <p className="text-xs sm:text-sm text-[#5C544D]">
-              Last updated: December 2, 2026 &bull; Applies to vuqentra.com &amp;
+              Last updated: December 2, 2026 &bull; Applies to the Vuqentra website &amp;
               project inquiries
             </p>
           </div>

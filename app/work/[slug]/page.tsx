@@ -9,6 +9,7 @@ import { Container } from "@/components/ui/container";
 import { WORK_PROJECTS, isPreviewableProduct } from "@/data/work-data";
 import { ProjectMockupDispatcher } from "@/components/work/project-mockup-dispatcher";
 import { ScrollProgressBar } from "@/components/ui/reveal";
+import { createPageMetadata } from "@/lib/seo";
 
 const PREVIEWABLE_PROJECTS = WORK_PROJECTS.filter((project) =>
   isPreviewableProduct(project.slug)
@@ -31,18 +32,15 @@ export async function generateMetadata({
     : undefined;
 
   if (!project) {
-    return { title: "Project Not Found | VUQENTRA" };
+    return { title: "Project Not Found", robots: { index: false, follow: false } };
   }
 
-  return {
-    title: `${project.title} — ${project.category} | VUQENTRA Work`,
+  return createPageMetadata({
+    title: `${project.title} — ${project.category}`,
     description: project.description,
-    openGraph: {
-      title: `${project.title} | VUQENTRA Portfolio`,
-      description: project.tagline,
-      type: "article",
-    },
-  };
+    path: `/work/${project.slug}`,
+    openGraphType: "article",
+  });
 }
 
 export default async function ProjectDetailPage({

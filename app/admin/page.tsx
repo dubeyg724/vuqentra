@@ -14,7 +14,7 @@ import {
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Studio Dashboard | Vuqentra Admin",
+  title: "Studio Dashboard",
   robots: { index: false, follow: false },
 };
 
