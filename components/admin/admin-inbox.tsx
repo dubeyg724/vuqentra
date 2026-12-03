@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  BarChart3,
   ChevronLeft,
   ChevronRight,
   Inbox,
@@ -15,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
+import { AdminAnalyticsPanel } from "@/components/admin/admin-analytics-panel";
 import { AdminTeamPanel, type CurrentAdminInfo } from "@/components/admin/admin-team-panel";
 import {
   buildWhatsAppReplyUrl,
@@ -79,7 +81,7 @@ interface AdminInboxProps {
 
 export function AdminInbox({ currentUser }: AdminInboxProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"inquiries" | "team">("inquiries");
+  const [activeTab, setActiveTab] = useState<"inquiries" | "analytics" | "team">("inquiries");
 
   // Server-backed query state
   const [statusFilter, setStatusFilter] = useState<InquiryStatus | "all">("all");
@@ -378,23 +380,32 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
               <button
                 type="button"
                 onClick={() => setActiveTab("inquiries")}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition ${
-                  activeTab === "inquiries"
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition ${activeTab === "inquiries"
                     ? "bg-white text-espresso-ink shadow-xs"
                     : "text-ink-muted hover:text-espresso-ink"
-                }`}
+                  }`}
               >
                 <Inbox aria-hidden="true" className="h-3.5 w-3.5" />
                 Inquiries
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab("team")}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition ${
-                  activeTab === "team"
+                onClick={() => setActiveTab("analytics")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition ${activeTab === "analytics"
                     ? "bg-white text-espresso-ink shadow-xs"
                     : "text-ink-muted hover:text-espresso-ink"
-                }`}
+                  }`}
+              >
+                <BarChart3 aria-hidden="true" className="h-3.5 w-3.5" />
+                Analytics
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("team")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition ${activeTab === "team"
+                    ? "bg-white text-espresso-ink shadow-xs"
+                    : "text-ink-muted hover:text-espresso-ink"
+                  }`}
               >
                 <Shield aria-hidden="true" className="h-3.5 w-3.5" />
                 Admin &amp; security
@@ -418,7 +429,9 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
       </header>
 
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        {activeTab === "team" ? (
+        {activeTab === "analytics" ? (
+          <AdminAnalyticsPanel onUnauthorized={handleUnauthorized} />
+        ) : activeTab === "team" ? (
           <div>
             <div className="mb-6">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
@@ -471,11 +484,10 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                   setPage(1);
                 }}
                 aria-pressed={statusFilter === "all"}
-                className={`rounded-2xl border p-4 text-left transition ${
-                  statusFilter === "all"
+                className={`rounded-2xl border p-4 text-left transition ${statusFilter === "all"
                     ? "border-terracotta-accessible bg-sand/50"
                     : "border-ink-subtle bg-white hover:border-terracotta-accessible/50"
-                }`}
+                  }`}
               >
                 <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                   All leads
@@ -496,11 +508,10 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                       setPage(1);
                     }}
                     aria-pressed={activeFilter}
-                    className={`rounded-2xl border p-4 text-left transition ${
-                      activeFilter
+                    className={`rounded-2xl border p-4 text-left transition ${activeFilter
                         ? "border-terracotta-accessible bg-sand/50"
                         : "border-ink-subtle bg-white hover:border-terracotta-accessible/50"
-                    }`}
+                      }`}
                   >
                     <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                       {option.label}
@@ -714,9 +725,8 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                             <tr
                               key={inquiry.id}
                               onClick={() => setDrawerInquiryId(inquiry.id)}
-                              className={`cursor-pointer transition hover:bg-paper ${
-                                isOpen ? "bg-sand/60" : isChecked ? "bg-sand/30" : "bg-white"
-                              }`}
+                              className={`cursor-pointer transition hover:bg-paper ${isOpen ? "bg-sand/60" : isChecked ? "bg-sand/30" : "bg-white"
+                                }`}
                             >
                               <td
                                 className="px-4 py-3.5"
@@ -757,9 +767,8 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                               </td>
                               <td className="px-4 py-3.5">
                                 <span
-                                  className={`inline-block rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide ${
-                                    statusStyles[inquiry.status]
-                                  }`}
+                                  className={`inline-block rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide ${statusStyles[inquiry.status]
+                                    }`}
                                 >
                                   {
                                     statusOptions.find((opt) => opt.value === inquiry.status)
@@ -809,9 +818,8 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                       return (
                         <div
                           key={inquiry.id}
-                          className={`flex items-start gap-3 p-4 ${
-                            isChecked ? "bg-sand/30" : "bg-white"
-                          }`}
+                          className={`flex items-start gap-3 p-4 ${isChecked ? "bg-sand/30" : "bg-white"
+                            }`}
                         >
                           <input
                             type="checkbox"
@@ -833,9 +841,8 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                                 <p className="truncate font-medium">{inquiry.full_name}</p>
                               </div>
                               <span
-                                className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[9px] uppercase tracking-wide ${
-                                  statusStyles[inquiry.status]
-                                }`}
+                                className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[9px] uppercase tracking-wide ${statusStyles[inquiry.status]
+                                  }`}
                               >
                                 {
                                   statusOptions.find((opt) => opt.value === inquiry.status)
@@ -890,11 +897,10 @@ export function AdminInbox({ currentUser }: AdminInboxProps) {
                         disabled={loading}
                         onClick={() => setPage(item)}
                         aria-current={item === pagination.page ? "page" : undefined}
-                        className={`min-w-8 rounded-full px-2.5 py-1.5 font-mono text-[11px] transition ${
-                          item === pagination.page
+                        className={`min-w-8 rounded-full px-2.5 py-1.5 font-mono text-[11px] transition ${item === pagination.page
                             ? "bg-terracotta-accessible font-semibold text-white"
                             : "border border-ink-subtle bg-white text-espresso-ink hover:border-terracotta-accessible"
-                        }`}
+                          }`}
                       >
                         {item}
                       </button>

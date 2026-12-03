@@ -20,16 +20,16 @@ const PRIVACY_SECTIONS: PrivacySection[] = [
     title: "Information We Collect",
     paragraphs: [
       "When you submit a project inquiry through vuqentra.com or contact us directly via WhatsApp, we collect only the details you choose to share: your full name, phone or WhatsApp number, optional email address, selected service category, optional budget range, and project description.",
-      "To protect our inquiry form from automated abuse, our server temporarily checks the requesting IP address for rate limiting (up to 5 submissions per 10 minutes per IP). We do not use third-party advertising trackers or sell personal profiles.",
+      "When you browse public pages on vuqentra.com, our server also records basic visit logs—including the page path, your IP address, approximate region/city headers provided by our hosting network, referring URL, and browser/device type—to understand website traffic and protect against automated abuse. We do not use third-party advertising trackers or sell personal profiles.",
     ],
   },
   {
     id: "how-inquiries-are-used",
     num: "02",
-    title: "How Inquiries Are Used",
+    title: "How Inquiries & Logs Are Used",
     paragraphs: [
-      "We use the details you submit solely to evaluate whether Vuqentra is a good fit for your project, contact you back via WhatsApp, phone, or email, and prepare requested project scopes or proposals.",
-      "We do not sell, rent, or trade your contact information, and we do not add project inquiry contacts to unrelated promotional mailing lists.",
+      "We use the project details you submit solely to evaluate whether Vuqentra is a good fit for your project, contact you back via WhatsApp, phone, or email, and prepare requested project scopes or proposals.",
+      "Website visit logs and IP telemetry are used internally to measure traffic across pages, diagnose technical issues, and rate-limit automated abuse. We do not sell, rent, or trade your contact information or browsing logs.",
     ],
   },
   {
@@ -38,6 +38,7 @@ const PRIVACY_SECTIONS: PrivacySection[] = [
     title: "Data Retention",
     paragraphs: [
       "Project inquiry records are retained only for as long as reasonably needed for active project correspondence, proposal follow-up, and basic studio record-keeping, or until you request deletion.",
+      "Website traffic and IP visit logs are periodically pruned through our admin maintenance controls (with entries older than 90 days routinely cleared during maintenance).",
     ],
   },
   {
@@ -108,8 +109,9 @@ export function PrivacyPolicyView() {
               Plain-English Summary
             </h2>
             <p className="text-sm text-[#5C544D] leading-relaxed mt-1">
-              We only collect the details you share in a project inquiry or direct message
-              so we can reply to you. We never sell or rent your personal information.
+              We collect the inquiry details you share so we can reply to you, plus basic
+              server-side page visit and IP logs to measure traffic and protect the site. We
+              never sell or rent your personal information.
             </p>
           </div>
         </Reveal>
@@ -154,11 +156,10 @@ export function PrivacyPolicyView() {
                       <a
                         href={`#${section.id}`}
                         onClick={() => setActiveId(section.id)}
-                        className={`block px-3 py-2 rounded-lg text-xs sm:text-[13px] transition-colors no-underline border-l-2 ${
-                          isActive
+                        className={`block px-3 py-2 rounded-lg text-xs sm:text-[13px] transition-colors no-underline border-l-2 ${isActive
                             ? "border-[#C85A32] bg-white text-[#B34A24] font-semibold"
                             : "border-transparent text-[#5C544D] hover:text-[#1A1715] hover:bg-white/60"
-                        }`}
+                          }`}
                       >
                         <span className="tabular-nums mr-1.5">{section.num}.</span>
                         {section.title}

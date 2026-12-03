@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
+import { VisitTracker } from "@/components/analytics/visit-tracker";
 import "./globals.css";
 
 const inter = Inter({
@@ -55,6 +56,7 @@ export default function RootLayout({
       className={`h-full scroll-smooth antialiased ${inter.variable} ${playfairDisplay.variable}`}
     >
       <body className="min-h-full flex flex-col bg-warm-sand text-espresso font-sans selection:bg-terracotta selection:text-white">
+        <VisitTracker />
         {children}
       </body>
     </html>
